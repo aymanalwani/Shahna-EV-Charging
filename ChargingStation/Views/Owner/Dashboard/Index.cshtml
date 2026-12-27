@@ -1,0 +1,49 @@
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("نظرة عامة", "Overview");
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("نظرة عامة", "Overview")</h1>
+        <p class="sub">@T("كل المحطات الفعّالة بالشبكة", "All active stations in the network")</p>
+    </div>
+    <div class="tools">
+        <a asp-action="AddStation" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("محطة جديدة", "New station")</a>
+    </div>
+</div>
+
+<section class="panel mb-3">
+    <dl class="facts">
+        <div><dt>@T("المحطات", "Stations")</dt><dd class="num">@ViewBag.TotalStations</dd></div>
+        <div><dt>@T("مدراء المحطات", "Station admins")</dt><dd class="num">@ViewBag.TotalAdmins</dd></div>
+        <div><dt>@T("جلسات الشحن", "Charging sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
+        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@string.Format("{0:N2}", ViewBag.TotalRevenue ?? 0m)</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+    </dl>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>@T("أكثر المحطات استخداماً", "Busiest stations")</h2>
+        <a asp-action="Stations" class="small">@T("كل المحطات", "All stations")</a>
+    </div>
+    @if (ViewBag.TopStations != null && ((System.Collections.IEnumerable)ViewBag.TopStations).Cast<object>().Any())
+    {
+        <table class="table">
+            <thead><tr><th>@T("المحطة", "Station")</th><th class="text-end">@T("الجلسات", "Sessions")</th></tr></thead>
+            <tbody>
+                @foreach (var station in ViewBag.TopStations)
+                {
+                    <tr>
+                        <td><i class="bi bi-geo-alt muted"></i> @station.StationName</td>
+                        <td class="text-end num">@station.SessionCount</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات لسا. ابدأ بإضافة أول محطة.", "No stations yet. Start by adding one.")</div>
+    }
+</section>

@@ -1,0 +1,49 @@
+@{
+    ViewBag.Title = T("عرض جديد", "New offer");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("عرض نقاط جديد", "New points offer")</h1>
+        <p class="sub">@T("بفترة العرض، العميل بياخد نقاط مضروبة بالمضاعف.", "During the offer, customers earn points times the multiplier.")</p>
+    </div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form asp-action="AddOffer" method="post" class="panel">
+        <div class="panel-body">
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label class="form-label" for="StartTime">@T("من الساعة", "From")</label>
+                    <input type="time" id="StartTime" name="StartTime" class="form-control" required />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label" for="EndTime">@T("للساعة", "To")</label>
+                    <input type="time" id="EndTime" name="EndTime" class="form-control" required />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="PointsMultiplier">@T("مضاعف النقاط", "Points multiplier")</label>
+                <input type="number" id="PointsMultiplier" name="PointsMultiplier" class="form-control" value="2.0" min="1.5" max="10" step="0.5" required />
+                <span class="hint">@T("مثال: 2 يعني ضعف النقاط العادية", "Example: 2 means double the usual points")</span>
+            </div>
+            <div>
+                <label class="form-label" for="DayOfWeek">@T("اليوم (اختياري)", "Day (optional)")</label>
+                <select id="DayOfWeek" name="DayOfWeek" class="form-select">
+                    <option value="">@T("كل الأيام", "Every day")</option>
+                    @foreach (var d in Ui.Days)
+                    {
+                        var name = Ui.Day(d);
+                        <option value="@d">@T(name.Ar, name.En)</option>
+                    }
+                </select>
+            </div>
+        </div>
+        <div class="panel-foot">
+            <a asp-action="Offers" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("إضافة العرض", "Add offer")</button>
+        </div>
+    </form>
+</div>

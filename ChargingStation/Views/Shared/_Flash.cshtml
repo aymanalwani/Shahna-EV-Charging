@@ -1,0 +1,9 @@
+@* Success/error messages after a redirect (TempData), shown once at the top *@
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><span>@M(TempData["Success"])</span></div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle"></i><span>@M(TempData["Error"])</span></div>
+}

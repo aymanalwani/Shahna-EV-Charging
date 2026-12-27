@@ -1,0 +1,15 @@
+bin/
+obj/
+.vs/
+*.user
+ChargingStation/wwwroot/uploads/
+ChargingStation/App_Data/
+Database/test-accounts.local.txt
+.claude/
+*.bak
+*.mdf
+*.ldf
+*.pfx
+.env
+appsettings.Production.json
+_design_backup/

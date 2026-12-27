@@ -1,0 +1,17 @@
+@* Shared confirm dialog (used by data-confirm) + site scripts *@
+<div class="modal fade" id="confirmModal" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content panel">
+            <div class="modal-body p-4">
+                <h2 class="h5 mb-2" id="confirmTitle">@T("متأكد؟", "Are you sure?")</h2>
+                <p class="muted mb-0" data-confirm-text></p>
+            </div>
+            <div class="modal-footer border-0 pt-0 px-4 pb-4">
+                <button type="button" class="btn btn-quiet" data-bs-dismiss="modal">@T("إلغاء", "Cancel")</button>
+                <button type="button" class="btn btn-danger" data-confirm-ok>@T("تأكيد", "Confirm")</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="~/brand/vendor/bootstrap.bundle.min.js"></script>
+<script src="~/brand/app.js" asp-append-version="true"></script>

@@ -1,0 +1,46 @@
+@{
+    Layout = "_ShellThumb";
+    ViewData["Title"] = T("الرئيسية", "Home");
+    int active = ViewBag.ActiveSessionsCount ?? 0;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@(ViewBag.StationName ?? T("محطتي", "My station"))</h1>
+        <p class="sub">@T("شغلك اليوم", "Your shift today")</p>
+    </div>
+</div>
+
+@* Current work first: how many cars are charging, and one big New Session button *@
+<section class="panel mb-3">
+    <div class="panel-body d-flex align-items-center justify-content-between gap-3 flex-wrap">
+        <div>
+            @if (active > 0)
+            {
+                <span class="status status-on">@T("عم تشحن هلأ", "Charging now")</span>
+                <div class="fs-2 fw-bold mt-1"><span class="num">@active</span> <span class="unit">@T("سيارة", active == 1 ? "car" : "cars")</span></div>
+            }
+            else
+            {
+                <span class="status status-idle">@T("ما في سيارات عم تشحن", "No cars charging")</span>
+            }
+        </div>
+        @if (active > 0)
+        {
+            <a asp-action="ActiveSessions" class="btn btn-quiet">@T("عرض الجلسات", "View sessions")</a>
+        }
+    </div>
+</section>
+
+<a asp-action="StartSession" class="btn btn-charge big-action mb-4">
+    <i class="bi bi-plus-circle"></i> @T("جلسة شحن جديدة", "New charging session")
+</a>
+
+<section class="panel">
+    <div class="panel-head"><h2>@T("جلساتك اليوم", "Today")</h2></div>
+    <dl class="facts">
+        <div><dt>@T("جلسات انتهت", "Completed")</dt><dd class="num">@ViewBag.TodaySessionsCount</dd></div>
+        <div><dt>@T("طاقة", "Energy")</dt><dd><span class="num">@(((decimal)ViewBag.TodayKwh).ToString("0.00"))</span> <span class="unit">kWh</span></dd></div>
+        <div><dt>@T("إيرادات", "Revenue")</dt><dd><span class="num">@(((decimal)ViewBag.TodayRevenue).ToString("0.00"))</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+    </dl>
+</section>

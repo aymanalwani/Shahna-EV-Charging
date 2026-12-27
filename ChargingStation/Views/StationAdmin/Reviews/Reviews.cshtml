@@ -1,0 +1,55 @@
+@model IEnumerable<ChargingStation.Models.Review>
+@{
+    ViewBag.Title = T("التقييمات", "Reviews");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("تقييمات العملاء", "Customer reviews")</h1>
+        @if (Model.Any())
+        {
+            <p class="sub">@T("المعدّل", "Average") <span class="num fw-semibold">@Model.Average(r => r.Rating).ToString("0.0")</span> / 5 · <span class="num">@Model.Count()</span> @T("تقييم", "reviews")</p>
+        }
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-chat-square-text"></i>@T("ما في تقييمات لسا", "No reviews yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("العميل", "Customer")</th>
+                        <th>@T("الموظف", "Staff")</th>
+                        <th>@T("التقييم", "Rating")</th>
+                        <th>@T("التعليق", "Comment")</th>
+                        <th>@T("التاريخ", "Date")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var review in Model)
+                    {
+                        <tr>
+                            <td>@(review.Customer?.Name ?? "—")</td>
+                            <td>@(review.Staff?.Name ?? T("تقييم للمحطة", "Station"))</td>
+                            <td class="stars-static" aria-label="@review.Rating / 5">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <i class="bi bi-star-fill @(i <= review.Rating ? "" : "off")" aria-hidden="true"></i>
+                                }
+                            </td>
+                            <td>@(review.Comment ?? "—")</td>
+                            <td class="num muted">@review.CreatedAt?.ToString("yyyy/MM/dd")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

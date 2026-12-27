@@ -1,0 +1,86 @@
+@model List<ChargingStation.Models.Station>
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("المحطات", "Stations");
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("المحطات والاشتراكات", "Stations and subscriptions")</h1>
+        <p class="sub"><span class="num">@Model.Count</span> @T("محطة فعّالة", "active stations")</p>
+    </div>
+    <div class="tools">
+        <a asp-action="AddStation" asp-controller="Owner" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("محطة جديدة", "New station")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات مسجّلة لسا", "No stations yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("المحطة", "Station")</th>
+                        <th class="text-end">@T("سعر kWh", "kWh price")</th>
+                        <th>@T("المدير", "Admin")</th>
+                        <th>@T("الاشتراك", "Subscription")</th>
+                        <th><span class="visually-hidden">@T("إجراءات", "Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var station in Model)
+                    {
+                        bool subActive = station.Admin?.SubscriptionStatus == "Active";
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@station.StationName</div>
+                                <div class="muted small num">@(station.LocationCoordinates ?? "—")</div>
+                            </td>
+                            <td class="num text-end">@station.KWhPrice</td>
+                            <td>
+                                @(station.Admin?.Name ?? "—")
+                                @* Station admin is disabled: its staff can't sign in until a new admin is assigned *@
+                                @if (station.Admin != null && !station.Admin.IsActive)
+                                {
+                                    <div class="status status-off small" title="@T("عيّن مدير جديد من تعديل المحطة", "Assign a new admin from Edit")">@T("المدير معطّل", "Admin disabled")</div>
+                                }
+                            </td>
+                            <td>
+                                @if (subActive) { <span class="status status-on">@T("نشط", "Active")</span> }
+                                else { <span class="status status-off">@T("موقوف", "Paused")</span> }
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a asp-action="EditStation" asp-controller="Owner" asp-route-id="@station.StationId" class="btn btn-quiet btn-sm" aria-label="@T("تعديل", "Edit")" title="@T("تعديل", "Edit")"><i class="bi bi-pencil"></i></a>
+                                    @if (station.Admin != null)
+                                    {
+                                        <form asp-action="ToggleSubscription" asp-controller="Owner" asp-route-id="@station.Admin.AdminId" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-quiet btn-sm" title="@(subActive ? T("إيقاف الاشتراك", "Pause subscription") : T("تفعيل الاشتراك", "Activate subscription"))">
+                                                <i class="bi @(subActive ? "bi-pause" : "bi-play")"></i> @(subActive ? T("إيقاف", "Pause") : T("تفعيل", "Activate"))
+                                            </button>
+                                        </form>
+                                    }
+                                    <form asp-action="DeleteStation" asp-controller="Owner" asp-route-id="@station.StationId" method="post"
+                                          data-confirm="@T($"متأكد بدك تعطّل محطة {station.StationName}؟ بتختفي من القوائم، وجلساتها القديمة بتضل محفوظة.", $"Disable {station.StationName}? It disappears from lists; its past sessions are kept.")">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("تعطيل", "Disable")" title="@T("تعطيل", "Disable")"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@await Html.PartialAsync("_InactiveList",
+    (IEnumerable<(int Id, string Name, string? Detail)>)ViewBag.InactiveStations,
+    new ViewDataDictionary(ViewData) { { "ListTitle", T("محطات معطّلة", "Disabled stations") }, { "ListAction", "ReactivateStation" } })

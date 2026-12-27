@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="@(IsEn ? "en" : "ar")" dir="@(IsEn ? "ltr" : "rtl")">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <main class="auth">
+        <div class="auth-card">
+            <div class="d-flex align-items-center justify-content-between mb-4">
+                <partial name="_Brand" />
+                <partial name="_Prefs" />
+            </div>
+            <div class="panel panel-body p-4">
+                <partial name="_Flash" />
+                @RenderBody()
+            </div>
+            <p class="auth-foot">@T("نظام إدارة محطات شحن السيارات الكهربائية", "EV charging station management system")</p>
+        </div>
+    </main>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,26 @@
+@{
+    ViewBag.Title = T("تذكرة دعم جديدة", "New support ticket");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div><h1>@T("تذكرة دعم جديدة", "New support ticket")</h1></div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form method="post" asp-action="CreateTicket" class="panel">
+        <div class="panel-body">
+            <div class="mb-3">
+                <label class="form-label" for="title">@T("العنوان", "Title")</label>
+                <input type="text" id="title" name="title" class="form-control" maxlength="200" required />
+            </div>
+            <label class="form-label" for="description">@T("الوصف", "Description")</label>
+            <textarea id="description" name="description" class="form-control" rows="5" maxlength="4000" required></textarea>
+        </div>
+        <div class="panel-foot">
+            <a asp-action="Support" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i> @T("إرسال", "Send")</button>
+        </div>
+    </form>
+</div>

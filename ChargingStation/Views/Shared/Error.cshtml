@@ -1,0 +1,15 @@
+@model ErrorViewModel
+@{
+    Layout = "_ShellAuth";
+    ViewData["Title"] = T("حدث خطأ", "Error");
+}
+
+<h1>@T("عذراً، حدث خطأ", "Sorry, something went wrong")</h1>
+<p class="lead">@T("صار خطأ غير متوقع أثناء تنفيذ طلبك. حاول مرة ثانية، وإذا تكررت المشكلة تواصل مع الدعم.", "An unexpected error happened. Try again, and contact support if it keeps happening.")</p>
+
+@if (Model.ShowRequestId)
+{
+    <p class="muted small">@T("رقم الطلب:", "Request ID:") <code class="num">@Model.RequestId</code></p>
+}
+
+<a href="/" class="btn btn-primary w-100">@T("الرجوع للصفحة الرئيسية", "Back to home")</a>

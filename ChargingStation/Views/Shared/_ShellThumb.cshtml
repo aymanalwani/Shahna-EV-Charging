@@ -1,0 +1,58 @@
+@* "Thumb" shell for staff (at the charger) and customers (on phones): top bar + bottom nav with large touch targets *@
+@{
+    var role = ViewBag.UserRole as string;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(params string[] actions) =>
+        actions.Any(a => string.Equals(a, action, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+
+    var nav = role == "staff"
+        ? new (string Action, string Icon, string Label, string[] Also)[] {
+            ("Index", "bi-house", T("الرئيسية", "Home"), new string[0]),
+            ("StartSession", "bi-plus-circle", T("جلسة جديدة", "New session"), new[] { "CreateCustomer" }),
+            ("ActiveSessions", "bi-lightning-charge", T("الجلسات", "Sessions"), new[] { "SessionDetails", "EndSession" }),
+            ("Profile", "bi-person", T("حسابي", "Account"), new string[0]) }
+        : new (string Action, string Icon, string Label, string[] Also)[] {
+            ("Index", "bi-house", T("الرئيسية", "Home"), new string[0]),
+            ("Stations", "bi-geo-alt", T("المحطات", "Stations"), new string[0]),
+            ("History", "bi-clock-history", T("السجل", "History"), new[] { "AddReview" }),
+            ("Wallet", "bi-wallet2", T("محفظتي", "Wallet"), new string[0]),
+            ("Profile", "bi-person", T("حسابي", "Account"), new[] { "Support", "CreateTicket" }) };
+}
+<!doctype html>
+<html lang="@(IsEn ? "en" : "ar")" dir="@(IsEn ? "ltr" : "rtl")">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="thumb">
+        <header class="thumb-top">
+            <partial name="_Brand" />
+            <div class="d-flex align-items-center gap-2">
+                <span class="muted small d-none d-md-inline">@ViewBag.CurrentUserName</span>
+                <partial name="_Prefs" />
+                <form asp-controller="Account" asp-action="Logout" method="post">
+                    <button type="submit" class="btn btn-quiet btn-sm" aria-label="@T("تسجيل الخروج", "Sign out")" title="@T("تسجيل الخروج", "Sign out")"><i class="bi bi-box-arrow-left flip"></i><span class="d-none d-md-inline">@T("خروج", "Sign out")</span></button>
+                </form>
+            </div>
+        </header>
+
+        <main class="thumb-main">
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+
+        <nav class="thumb-nav" aria-label="@T("القائمة الرئيسية", "Main menu")">
+            @foreach (var item in nav)
+            {
+                <a class="@Active(item.Also.Append(item.Action).ToArray())" asp-controller="@controller" asp-action="@item.Action">
+                    <i class="bi @item.Icon"></i><span>@item.Label</span>
+                </a>
+            }
+        </nav>
+    </div>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

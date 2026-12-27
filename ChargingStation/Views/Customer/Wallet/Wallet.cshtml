@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = T("محفظتي", "Wallet");
+    Layout = "_ShellThumb";
+    var coupons = ViewBag.Coupons as List<ChargingStation.Models.CustomerCoupon> ?? new();
+    var rewards = ViewBag.Rewards as List<ChargingStation.Models.RewardPartner> ?? new();
+    var allTiers = ViewBag.AllTiers as List<ChargingStation.Models.TierConfig> ?? new();
+    int totalPoints = ViewBag.TotalPoints ?? 0;
+    int lifetimePoints = ViewBag.LifetimePoints ?? 0;
+    string currentTier = ViewBag.CurrentTier ?? "Bronze";
+    int tierProgress = ViewBag.TierProgress ?? 0;
+    int currentTierIndex = ViewBag.CurrentTierIndex ?? 0;
+    bool hasMoreTiers = ViewBag.HasMoreTiers == true;
+    string tierIconClass = ChargingStation.Helpers.TierStyleHelper.GetIcon(currentTierIndex);
+}
+
+<div class="page-head">
+    <div><h1>@T("محفظتي", "Wallet")</h1></div>
+</div>
+
+@if (TempData["RedeemSuccess"] != null)
+{
+    <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><span>@M(TempData["RedeemSuccess"])</span></div>
+}
+@if (TempData["RedeemError"] != null)
+{
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle"></i><span>@M(TempData["RedeemError"])</span></div>
+}
+
+<section class="panel mb-3">
+    <div class="panel-body d-flex justify-content-between align-items-center gap-3">
+        <div>
+            <div class="muted small">@T("رصيد نقاطك", "Points balance")</div>
+            <div class="fs-1 fw-bold lh-1 num">@totalPoints</div>
+        </div>
+        <div class="text-center">
+            <i class="bi @tierIconClass fs-2 text-success"></i>
+            <div class="fw-semibold">@currentTier</div>
+        </div>
+    </div>
+    <div class="panel-body border-top">
+        @if (ViewBag.NextTier != null)
+        {
+            <div class="d-flex justify-content-between muted small mb-2">
+                <span><span class="num">@lifetimePoints</span> @T("نقطة مجمّعة", "lifetime points")</span>
+                <span><span class="num">@ViewBag.PointsToNext</span> @T("نقطة لـ", "to") @ViewBag.NextTier</span>
+            </div>
+            <div class="meter" role="progressbar" aria-label="@T("التقدم للمستوى الجاي", "Progress to next tier")" aria-valuenow="@tierProgress" aria-valuemin="0" aria-valuemax="100"><span style="width:@(tierProgress)%"></span></div>
+        }
+        else if (hasMoreTiers)
+        {
+            <span class="muted small"><i class="bi bi-star-fill text-success"></i> @T("أنت بأعلى مستوى", "You're at the top tier")</span>
+        }
+        else
+        {
+            <span class="muted small">@T("ما في مستويات إضافية لسا", "No other tiers set up yet")</span>
+        }
+    </div>
+</section>
+
+@if (allTiers.Any())
+{
+    <section class="panel mb-3">
+        <div class="panel-head"><h2>@T("مستويات الولاء", "Loyalty tiers")</h2></div>
+        <ul class="list-rows">
+            @for (int i = 0; i < allTiers.Count; i++)
+            {
+                var t = allTiers[i];
+                bool isCurrent = t.TierName == currentTier;
+                <li>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="rounded-circle d-inline-block" style="width:.6rem;height:.6rem;background:@ChargingStation.Helpers.TierStyleHelper.GetColor(i)"></span>
+                        <span class="@(isCurrent ? "fw-bold" : "")">@t.TierName</span>
+                        @if (isCurrent) { <span class="status status-on">@T("أنت هون", "You")</span> }
+                        <span class="muted small">@T("من", "from") <span class="num">@t.MinPoints</span></span>
+                    </div>
+                    <span class="small fw-semibold text-success"><span class="num">+@t.BonusPoints</span> @T("لكل جلسة", "per session")</span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T("العروض المتاحة", "Rewards")</h2></div>
+    @if (rewards.Any())
+    {
+        <ul class="list-rows">
+            @foreach (var r in rewards)
+            {
+                bool canRedeem = totalPoints >= r.PointsRequired;
+                <li class="flex-wrap">
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">@r.PartnerName</div>
+                        <div class="muted small">@r.RewardDescription</div>
+                        <div class="small mt-1"><span class="num fw-semibold">@r.PointsRequired</span> @T("نقطة", "points")</div>
+                    </div>
+                    @if (canRedeem)
+                    {
+                        <form asp-controller="Customer" asp-action="RedeemReward" method="post"
+                              data-confirm="@T($"بدك تستبدل {r.PointsRequired} نقطة بهالعرض؟", $"Redeem {r.PointsRequired} points for this reward?")">
+                            <input type="hidden" name="rewardId" value="@r.RewardId" />
+                            <button type="submit" class="btn btn-charge btn-sm"><i class="bi bi-gift"></i> @T("استبدل", "Redeem")</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <span class="muted small">@T("ناقصك", "Need") <span class="num">@(r.PointsRequired - totalPoints)</span> @T("نقطة", "more")</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="empty"><i class="bi bi-gift"></i>@T("ما في عروض متاحة هلأ", "No rewards right now")</div>
+    }
+</section>
+
+<section class="panel">
+    <div class="panel-head"><h2>@T("كوبوناتي", "My coupons")</h2></div>
+    @if (coupons.Any())
+    {
+        <ul class="list-rows">
+            @foreach (var c in coupons)
+            {
+                <li class="d-block">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong>@(c.Reward?.PartnerName ?? T("مكافأة", "Reward"))</strong>
+                        <span class="muted small num">@(c.RedeemedDate?.ToString("yyyy/MM/dd") ?? "")</span>
+                    </div>
+                    <div class="muted small mb-2">@(c.Reward?.RewardDescription ?? "")</div>
+                    <div class="code-box">
+                        <div class="muted small">@T("كود التحقق", "Code")</div>
+                        <div class="num">@(c.Reward?.PartnerCode ?? "—")</div>
+                    </div>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="empty"><i class="bi bi-ticket-perforated"></i>@T("ما عندك كوبونات لسا", "No coupons yet")</div>
+    }
+</section>

@@ -1,0 +1,75 @@
+@model List<ChargingStation.Models.StationAdmin>
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("مدراء المحطات", "Station admins");
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("مدراء المحطات", "Station admins")</h1>
+        <p class="sub"><span class="num">@Model.Count</span> @T("مدير فعّال", "active admins")</p>
+    </div>
+    <div class="tools">
+        <a asp-action="AddAdmin" asp-controller="Owner" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("مدير جديد", "Add admin")</a>
+    </div>
+</div>
+
+<partial name="_NewAccountPassword" />
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-person-badge"></i>@T("ما في مدراء مسجّلين لسا", "No admins yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("الاسم", "Name")</th>
+                        <th>@T("البريد الإلكتروني", "Email")</th>
+                        <th>@T("الهاتف", "Phone")</th>
+                        <th>@T("المحطات", "Stations")</th>
+                        <th>@T("الاشتراك", "Subscription")</th>
+                        <th><span class="visually-hidden">@T("إجراءات", "Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var admin in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@admin.Name</td>
+                            <td class="num">@admin.Email</td>
+                            <td class="num">@admin.Phone</td>
+                            <td class="num">@admin.Stations.Count</td>
+                            <td>
+                                @if (admin.SubscriptionStatus == "Active")
+                                {
+                                    <span class="status status-on">@T("نشط", "Active")</span>
+                                }
+                                else
+                                {
+                                    <span class="status status-off">@T("موقوف", "Paused")</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <a asp-action="EditAdmin" asp-controller="Owner" asp-route-id="@admin.AdminId" class="btn btn-quiet btn-sm" aria-label="@T("تعديل", "Edit")" title="@T("تعديل", "Edit")"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="DeleteAdmin" asp-controller="Owner" asp-route-id="@admin.AdminId" method="post"
+                                          data-confirm="@T($"متأكد بدك تعطّل المدير {admin.Name}؟ اشتراكه بيتوقف، وبتقدر ترجّعه بعدين.", $"Disable admin {admin.Name}? Their subscription pauses; you can reactivate later.")">
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("تعطيل", "Disable")" title="@T("تعطيل", "Disable")"><i class="bi bi-person-x"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@await Html.PartialAsync("_InactiveList",
+    (IEnumerable<(int Id, string Name, string? Detail)>)ViewBag.InactiveAdmins,
+    new ViewDataDictionary(ViewData) { { "ListTitle", T("مدراء معطّلين", "Disabled admins") }, { "ListAction", "ReactivateAdmin" } })

@@ -1,0 +1,65 @@
+@model IEnumerable<ChargingStation.Models.Staff>
+@{
+    ViewBag.Title = T("الطاقم", "Staff");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("الطاقم", "Staff")</h1>
+        <p class="sub"><span class="num">@Model.Count()</span> @T("موظف فعّال", "active staff")</p>
+    </div>
+    <div class="tools">
+        <a asp-action="AddStaff" class="btn btn-primary"><i class="bi bi-person-plus"></i> @T("موظف جديد", "Add staff")</a>
+    </div>
+</div>
+
+<partial name="_NewAccountPassword" />
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-people"></i>@T("ما في موظفين لسا", "No staff yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("الاسم", "Name")</th>
+                        <th>@T("البريد الإلكتروني", "Email")</th>
+                        <th>@T("الهاتف", "Phone")</th>
+                        <th>@T("المحطة", "Station")</th>
+                        <th><span class="visually-hidden">@T("إجراءات", "Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var staff in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@staff.Name</td>
+                            <td class="num">@staff.Email</td>
+                            <td class="num">@staff.Phone</td>
+                            <td>@(staff.Station?.StationName ?? "—")</td>
+                            <td>
+                                <div class="row-actions">
+                                    <a asp-action="StaffLog" asp-route-id="@staff.StaffId" class="btn btn-quiet btn-sm"><i class="bi bi-journal-text"></i> @T("السجل", "Log")</a>
+                                    <a asp-action="EditStaff" asp-route-id="@staff.StaffId" class="btn btn-quiet btn-sm" aria-label="@T("تعديل", "Edit")" title="@T("تعديل", "Edit")"><i class="bi bi-pencil"></i></a>
+                                    <form asp-action="DeleteStaff" method="post" data-confirm="@T($"متأكد بدك تعطّل {staff.Name}؟ بتقدر ترجّعه بعدين.", $"Disable {staff.Name}? You can reactivate them later.")">
+                                        <input type="hidden" name="id" value="@staff.StaffId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("تعطيل", "Disable")" title="@T("تعطيل", "Disable")"><i class="bi bi-person-x"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+@await Html.PartialAsync("_InactiveList",
+    (IEnumerable<(int Id, string Name, string? Detail)>)ViewBag.InactiveStaff,
+    new ViewDataDictionary(ViewData) { { "ListTitle", T("موظفين معطّلين", "Disabled staff") }, { "ListAction", "ReactivateStaff" } })

@@ -1,0 +1,36 @@
+@model ChargingStation.Models.Staff
+@{
+    ViewBag.Title = T("تعديل موظف", "Edit staff");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("تعديل:", "Edit:") @Model.Name</h1>
+    </div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form asp-action="EditStaff" method="post" class="panel">
+        <input type="hidden" name="StaffId" value="@Model.StaffId" />
+        <div class="panel-body">
+            <div class="mb-3">
+                <label class="form-label" for="Name">@T("الاسم الكامل", "Full name")</label>
+                <input type="text" id="Name" name="Name" class="form-control" value="@Model.Name" maxlength="100" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="Email">@T("البريد الإلكتروني", "Email")</label>
+                <input type="email" id="Email" name="Email" class="form-control" dir="ltr" value="@Model.Email" required />
+            </div>
+            <div>
+                <label class="form-label" for="Phone">@T("رقم الهاتف", "Phone")</label>
+                <input type="tel" id="Phone" name="Phone" class="form-control" dir="ltr" value="@Model.Phone" maxlength="10" inputmode="numeric" />
+            </div>
+        </div>
+        <div class="panel-foot">
+            <a asp-action="Staff" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ التعديلات", "Save changes")</button>
+        </div>
+    </form>
+</div>

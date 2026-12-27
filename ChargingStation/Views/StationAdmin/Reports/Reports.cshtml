@@ -1,0 +1,27 @@
+@{
+    ViewBag.Title = T("التقارير", "Reports");
+    Layout = "_ShellDesk";
+    string period = ViewBag.Period as string ?? "monthly";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("التقارير", "Reports")</h1>
+        <p class="sub">@(period == "daily" ? T("اليوم", "Today") : T("هذا الشهر", "This month"))</p>
+    </div>
+    <div class="tools">
+        <nav class="seg" aria-label="@T("الفترة", "Period")">
+            <a asp-action="Reports" asp-route-period="daily" class="@(period == "daily" ? "active" : "")" aria-current="@(period == "daily" ? "page" : null)">@T("اليوم", "Today")</a>
+            <a asp-action="Reports" asp-route-period="monthly" class="@(period == "monthly" ? "active" : "")" aria-current="@(period == "monthly" ? "page" : null)">@T("الشهر", "Month")</a>
+        </nav>
+    </div>
+</div>
+
+<section class="panel">
+    <dl class="facts">
+        <div><dt>@T("الطاقة المباعة", "Energy sold")</dt><dd><span class="num">@(ViewBag.TotalKwh != null ? ((decimal)ViewBag.TotalKwh).ToString("N2") : "0.00")</span> <span class="unit">kWh</span></dd></div>
+        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(ViewBag.TotalRevenue != null ? ((decimal)ViewBag.TotalRevenue).ToString("N2") : "0.00")</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+        <div><dt>@T("جلسات مكتملة", "Completed sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
+        <div><dt>@T("نقاط مستبدلة", "Points redeemed")</dt><dd class="num">@ViewBag.TotalPointsRedeemed</dd></div>
+    </dl>
+</section>

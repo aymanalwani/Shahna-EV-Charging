@@ -1,0 +1,54 @@
+@model ChargingStation.Models.Customer
+@{
+    ViewData["Title"] = T("حسابي", "My account");
+    Layout = "_ShellThumb";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="sub num">@Model.Email</p>
+    </div>
+</div>
+
+<partial name="_ViewMsg" />
+
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T("تعديل البيانات", "Edit details")</h2></div>
+    <form method="post" asp-action="Profile" class="panel-body">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label class="form-label" for="name">@T("الاسم الكامل", "Full name")</label>
+            <input type="text" id="name" name="name" class="form-control" value="@Model.Name" maxlength="100" autocomplete="name" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="phone">@T("رقم الهاتف", "Phone")</label>
+            <input type="tel" id="phone" name="phone" class="form-control" dir="ltr" value="@Model.Phone" maxlength="10" inputmode="numeric" autocomplete="tel" />
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="email">@T("البريد الإلكتروني", "Email")</label>
+            <input type="email" id="email" name="email" class="form-control" dir="ltr" value="@Model.Email" autocomplete="email" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg"></i> @T("حفظ التغييرات", "Save changes")</button>
+    </form>
+</section>
+
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T("كلمة المرور", "Password")</h2></div>
+    <div class="panel-body">
+        <p class="muted small">@T("بنبعتلك كود تحقق على إيميلك.", "We'll email you a verification code.")</p>
+        <form method="post" asp-controller="Account" asp-action="SendChangePasswordOTP">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-quiet w-100"><i class="bi bi-shield-lock"></i> @T("تغيير كلمة المرور", "Change password")</button>
+        </form>
+    </div>
+</section>
+
+<a asp-controller="Customer" asp-action="Support" class="panel panel-body d-flex align-items-center justify-content-between gap-3 mb-3 text-decoration-none text-reset">
+    <span><i class="bi bi-life-preserver text-success"></i> @T("الدعم الفني", "Support")</span>
+    <i class="bi bi-chevron-left flip muted"></i>
+</a>
+
+<form asp-controller="Account" asp-action="Logout" method="post">
+    <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-box-arrow-left flip"></i> @T("تسجيل الخروج", "Sign out")</button>
+</form>

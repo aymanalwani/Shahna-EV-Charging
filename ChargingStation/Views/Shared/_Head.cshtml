@@ -1,0 +1,11 @@
+@* Shared <head> for all shells: fonts, icons and Bootstrap served locally (no CDN) *@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+@* Apply the theme before first paint to avoid a white flash: the user's choice, else the OS setting *@
+<script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-bs-theme",t);}catch(e){}})();</script>
+<title>@(ViewBag.Title ?? ViewData["Title"] ?? T("شحنة", "Shahna")) · @T("شحنة", "Shahna")</title>
+<link rel="icon" type="image/svg+xml" href="~/brand/favicon.svg" />
+<link rel="stylesheet" href="@(IsEn ? "/brand/vendor/bootstrap.min.css" : "/brand/vendor/bootstrap.rtl.min.css")" />
+<link rel="stylesheet" href="~/brand/icons/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="~/brand/ds.css" asp-append-version="true" />

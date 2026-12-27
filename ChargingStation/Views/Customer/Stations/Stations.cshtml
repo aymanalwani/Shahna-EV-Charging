@@ -1,0 +1,83 @@
+@model List<ChargingStation.Models.Station>
+@{
+    ViewData["Title"] = T("المحطات", "Stations");
+    Layout = "_ShellThumb";
+
+    // Coordinates are stored as "lat,lng" text
+    static (double Lat, double Lng) Coords(string? text)
+    {
+        var parts = (text ?? "").Split(',');
+        if (parts.Length == 2
+            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lat)
+            && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lng))
+            return (lat, lng);
+        return (0, 0);
+    }
+    var pins = Model.Select(s => new { s.StationName, c = Coords(s.LocationCoordinates) })
+                    .Where(p => p.c.Lat != 0)
+                    .Select(p => new { p.StationName, lat = p.c.Lat, lng = p.c.Lng });
+}
+
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
+<div class="page-head">
+    <div><h1>@T("المحطات", "Stations")</h1></div>
+</div>
+
+<div id="map" class="map mb-3" role="region" aria-label="@T("خريطة المحطات", "Stations map")"></div>
+
+@if (Model.Any())
+{
+    <section class="panel">
+        <ul class="list-rows">
+            @foreach (var station in Model)
+            {
+                <li>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">@station.StationName</div>
+                        <div class="muted small"><span class="num">@station.KWhPrice.ToString("0.000")</span> @T("دينار / kWh", "JOD / kWh")</div>
+                        @if (station.StationConnectorTypes.Any())
+                        {
+                            <div class="d-flex flex-wrap gap-1 mt-2">
+                                @foreach (var sc in station.StationConnectorTypes)
+                                {
+                                    <span class="chip"><i class="bi bi-plug"></i>@sc.ConnectorType.Name</span>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <span class="status status-on">@T("متاحة", "Open")</span>
+                </li>
+            }
+        </ul>
+    </section>
+}
+else
+{
+    <section class="panel">
+        <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات مسجّلة", "No stations yet")</div>
+    </section>
+}
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([31.9539, 35.9106], 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+
+        // The logo (pin with a bolt) as the map marker
+        var pin = L.divIcon({
+            html: '<svg class="map-pin" viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M24 2.5C14.06 2.5 6 10.3 6 19.92 6 32.6 24 45.5 24 45.5S42 32.6 42 19.92C42 10.3 33.94 2.5 24 2.5ZM27.2 8.6 15.4 23.3h7.3l-3 12.1L32.6 20h-7.4l2-11.4Z"/></svg>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 29]
+        });
+
+        var stations = @Json.Serialize(pins);
+        stations.forEach(function (s) {
+            L.marker([s.lat, s.lng], { icon: pin }).addTo(map)
+             .bindPopup(Object.assign(document.createElement('strong'), { textContent: s.stationName })); // textContent: the name is text, never parsed as HTML
+        });
+        if (stations.length > 0) map.fitBounds(stations.map(function (s) { return [s.lat, s.lng]; }), { padding: [40, 40], maxZoom: 14 });
+    </script>
+}

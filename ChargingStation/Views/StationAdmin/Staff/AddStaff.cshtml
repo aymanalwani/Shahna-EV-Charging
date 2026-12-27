@@ -1,0 +1,35 @@
+@{
+    ViewBag.Title = T("موظف جديد", "Add staff");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("موظف جديد", "Add staff")</h1>
+        <p class="sub">@T("كلمة المرور بتنعمل تلقائياً وبتطلعلك بعد الحفظ. الموظف لازم يغيّرها بأول دخول.", "A password is generated and shown after saving. The staff member must change it on first sign-in.")</p>
+    </div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form asp-action="AddStaff" method="post" class="panel">
+        <div class="panel-body">
+            <div class="mb-3">
+                <label class="form-label" for="Name">@T("الاسم الكامل", "Full name")</label>
+                <input type="text" id="Name" name="Name" class="form-control" maxlength="100" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="Email">@T("البريد الإلكتروني", "Email")</label>
+                <input type="email" id="Email" name="Email" class="form-control" dir="ltr" placeholder="name@example.com" required />
+            </div>
+            <div>
+                <label class="form-label" for="Phone">@T("رقم الهاتف", "Phone")</label>
+                <input type="tel" id="Phone" name="Phone" class="form-control" dir="ltr" placeholder="07XXXXXXXX" maxlength="10" inputmode="numeric" />
+            </div>
+        </div>
+        <div class="panel-foot">
+            <a asp-action="Staff" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-person-plus"></i> @T("إضافة الموظف", "Add staff")</button>
+        </div>
+    </form>
+</div>

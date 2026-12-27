@@ -1,0 +1,78 @@
+@model List<ChargingStation.Models.ChargingSession>
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("السجل اليومي", "Daily log") + " - " + ViewBag.StaffName;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("السجل اليومي:", "Daily log:") @ViewBag.StaffName</h1>
+        <p class="sub num">@ViewBag.SelectedDate</p>
+    </div>
+    <div class="tools">
+        <form method="get" class="d-flex align-items-center gap-2">
+            <input type="hidden" name="id" value="@ViewBag.StaffId" />
+            <label class="visually-hidden" for="date">@T("التاريخ", "Date")</label>
+            <input type="date" id="date" name="date" value="@ViewBag.SelectedDate" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+            <button type="submit" class="btn btn-primary">@T("عرض", "Show")</button>
+        </form>
+        <a asp-action="Staff" class="btn btn-quiet"><i class="bi bi-arrow-right flip"></i> @T("الطاقم", "Staff")</a>
+    </div>
+</div>
+
+<section class="panel mb-3">
+    <dl class="facts">
+        <div><dt>@T("الجلسات", "Sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
+        <div><dt>@T("الطاقة", "Energy")</dt><dd><span class="num">@(((decimal)ViewBag.TotalKwh).ToString("0.00"))</span> <span class="unit">kWh</span></dd></div>
+        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(((decimal)ViewBag.TotalRevenue).ToString("0.00"))</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+        <div><dt>@T("نقاط مكتسبة", "Points earned")</dt><dd class="num">@ViewBag.TotalPoints</dd></div>
+    </dl>
+</section>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-journal-text"></i>@T("ما انتهت أي جلسة شحن بهاليوم", "No sessions completed on this day")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("اللوحة", "Plate")</th>
+                        <th>@T("العميل", "Customer")</th>
+                        <th>@T("الوقت", "Time")</th>
+                        <th class="text-end">kWh</th>
+                        <th class="text-end">@T("التكلفة", "Cost")</th>
+                        <th class="text-end">@T("النقاط", "Points")</th>
+                        <th>@T("العداد", "Meter")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in Model)
+                    {
+                        <tr>
+                            <td class="plate fw-semibold">@session.Customer?.PlateNumber</td>
+                            <td>@session.Customer?.Name</td>
+                            <td class="num">@session.StartTime?.ToString("HH:mm") – @session.EndTime?.ToString("HH:mm")</td>
+                            <td class="num text-end">@session.KWhConsumed?.ToString("0.00")</td>
+                            <td class="num text-end">@session.TotalPrice?.ToString("0.00")</td>
+                            <td class="num text-end text-success">+@session.PointsEarned</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(session.MeterPhotoPath))
+                                {
+                                    <a href="@Url.Action("MeterPhoto", new { id = session.SessionId })" target="_blank" rel="noopener" class="btn btn-quiet btn-sm"><i class="bi bi-image"></i> @T("عرض", "View")</a>
+                                }
+                                else
+                                {
+                                    <span class="muted">—</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

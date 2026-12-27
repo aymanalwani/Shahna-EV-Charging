@@ -1,0 +1,94 @@
+@{
+    ViewData["Title"] = T("الرئيسية", "Home");
+    Layout = "_ShellThumb";
+
+    var active = ViewBag.ActiveSession as ChargingStation.Models.ChargingSession;
+    var recentSessions = ViewBag.RecentSessions as List<ChargingStation.Models.ChargingSession>;
+    string currentTier = ViewBag.CurrentTier as string ?? "Bronze";
+    bool hasMoreTiers = ViewBag.HasMoreTiers == true;
+    int progress = ViewBag.TierProgress ?? 0;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("أهلاً", "Hi") @ViewBag.CurrentUserName</h1>
+    </div>
+</div>
+
+@* Charging in progress comes first *@
+@if (active != null)
+{
+    <section class="panel mb-3">
+        <div class="panel-body">
+            <span class="status status-on">@T("سيارتك عم تشحن", "Your car is charging")</span>
+            <div class="fs-5 fw-semibold mt-1">@(active.Station?.StationName ?? "—")</div>
+            <div class="muted small">@T("بلّشت الساعة", "Started at") <span class="num">@active.StartTime?.ToString("HH:mm")</span></div>
+        </div>
+    </section>
+}
+else
+{
+    <a asp-action="Stations" class="panel panel-body d-flex align-items-center justify-content-between gap-3 mb-3 text-decoration-none text-reset">
+        <span><i class="bi bi-geo-alt text-success"></i> @T("شوف المحطات القريبة على الخريطة", "See nearby stations on the map")</span>
+        <i class="bi bi-chevron-left flip muted"></i>
+    </a>
+}
+
+<section class="panel mb-3">
+    <div class="panel-head">
+        <h2>@T("نقاطك", "Your points")</h2>
+        <a asp-action="Wallet" class="small">@T("المحفظة", "Wallet")</a>
+    </div>
+    <dl class="facts">
+        <div><dt>@T("الرصيد", "Balance")</dt><dd class="num">@ViewBag.TotalPoints</dd></div>
+        <div><dt>@T("الجلسات", "Sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
+        <div><dt>@T("الطاقة", "Energy")</dt><dd><span class="num">@(((decimal)ViewBag.TotalKwh).ToString("0.0"))</span> <span class="unit">kWh</span></dd></div>
+    </dl>
+    <div class="panel-body border-top">
+        <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <strong>@T("مستوى", "Tier") @currentTier</strong>
+            @if (ViewBag.NextTier != null)
+            {
+                <span class="muted small"><span class="num">@ViewBag.PointsToNext</span> @T("نقطة لمستوى", "points to") @ViewBag.NextTier</span>
+            }
+            else if (hasMoreTiers)
+            {
+                <span class="muted small">@T("وصلت لأعلى مستوى", "Top tier reached")</span>
+            }
+        </div>
+        @if (ViewBag.NextTier != null)
+        {
+            <div class="meter" role="progressbar" aria-label="@T("التقدم للمستوى الجاي", "Progress to next tier")" aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"><span style="width:@(progress)%"></span></div>
+        }
+    </div>
+</section>
+
+<section class="panel">
+    <div class="panel-head">
+        <h2>@T("آخر الجلسات", "Recent sessions")</h2>
+        <a asp-action="History" class="small">@T("كل السجل", "All history")</a>
+    </div>
+    @if (recentSessions != null && recentSessions.Any())
+    {
+        <ul class="list-rows">
+            @foreach (var s in recentSessions)
+            {
+                <li>
+                    <div>
+                        <div class="fw-semibold">@(s.Station?.StationName ?? "—")</div>
+                        <div class="muted small">
+                            <span class="num">@(s.StartTime?.ToString("yyyy/MM/dd") ?? "—")</span> ·
+                            <span class="num">@(s.KWhConsumed?.ToString("0.0") ?? "0")</span> kWh ·
+                            <span class="num">@(s.TotalPrice?.ToString("0.000") ?? "0")</span> @T("دينار", "JOD")
+                        </div>
+                    </div>
+                    <span class="fw-semibold text-success num">+@(s.PointsEarned ?? 0)</span>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="empty"><i class="bi bi-lightning-charge"></i>@T("ما في جلسات شحن لسا", "No charging sessions yet")</div>
+    }
+</section>

@@ -1,0 +1,52 @@
+@model ChargingStation.Models.StationAdmin
+@{
+    ViewBag.Title = T("حسابي", "My account");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("حسابي", "My account")</h1>
+        <p class="sub num">@Model.Email</p>
+    </div>
+</div>
+
+<div class="form-narrow">
+    @if (TempData["PasswordChanged"] != null)
+    {
+        <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><span>@M(TempData["PasswordChanged"])</span></div>
+    }
+    <partial name="_ViewMsg" />
+
+    <form method="post" asp-action="Profile" class="panel mb-3">
+        <div class="panel-head"><h2>@T("البيانات الشخصية", "Personal details")</h2></div>
+        <div class="panel-body">
+            <div class="mb-3">
+                <label class="form-label" for="name">@T("الاسم", "Name")</label>
+                <input type="text" id="name" name="name" value="@Model.Name" class="form-control" maxlength="100" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="email">@T("البريد الإلكتروني", "Email")</label>
+                <input type="email" id="email" value="@Model.Email" class="form-control" dir="ltr" disabled />
+                <span class="hint">@T("الإيميل ما بيتغيّر من هون", "Email can't be changed here")</span>
+            </div>
+            <div>
+                <label class="form-label" for="phone">@T("رقم الهاتف", "Phone")</label>
+                <input type="tel" id="phone" name="phone" value="@Model.Phone" class="form-control" dir="ltr" maxlength="10" inputmode="numeric" />
+            </div>
+        </div>
+        <div class="panel-foot">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ التغييرات", "Save changes")</button>
+        </div>
+    </form>
+
+    <section class="panel">
+        <div class="panel-head"><h2>@T("كلمة المرور", "Password")</h2></div>
+        <div class="panel-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <span class="muted small">@T("بنبعت كود تحقق على", "We'll send a code to") <span class="num">@Model.Email</span></span>
+            <form method="post" asp-controller="Account" asp-action="SendChangePasswordOTP">
+                <button type="submit" class="btn btn-quiet"><i class="bi bi-shield-lock"></i> @T("تغيير كلمة المرور", "Change password")</button>
+            </form>
+        </div>
+    </section>
+</div>

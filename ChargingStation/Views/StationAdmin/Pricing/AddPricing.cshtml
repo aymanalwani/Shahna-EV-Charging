@@ -1,0 +1,89 @@
+@{
+    ViewBag.Title = T("تسعيرة جديدة", "New pricing");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("تسعيرة ليوم محدد", "Pricing for a date")</h1>
+        <p class="sub">@T("فترة ليلية بتعدّي منتصف الليل: خلّي البداية أكبر من النهاية (مثلاً 22:00 ← 06:00).", "For a night period past midnight, set start later than end (e.g. 22:00 → 06:00).")</p>
+    </div>
+</div>
+
+<partial name="_ViewMsg" />
+
+<form method="post" asp-action="AddPricing" id="pricingForm" class="panel">
+    <div class="panel-body">
+        <div class="mb-4 form-narrow">
+            <label class="form-label" for="effectiveDate">@T("تاريخ التفعيل", "Effective date")</label>
+            <input type="date" id="effectiveDate" name="effectiveDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+            <span class="hint">@T("اليوم: بتسري فوراً. يوم جاي: بتبلّش من ذاك اليوم.", "Today: applies now. A future date: applies from that day.")</span>
+        </div>
+
+        <div class="form-label">@T("الفترات", "Periods")</div>
+        <div id="slotsContainer" class="d-grid gap-2 mb-3"></div>
+
+        <button type="button" class="btn btn-quiet btn-sm" id="addSlot"><i class="bi bi-plus-circle"></i> @T("أضف فترة", "Add period")</button>
+    </div>
+    <div class="panel-foot">
+        <a asp-action="Pricing" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ التسعيرة", "Save pricing")</button>
+    </div>
+</form>
+
+@* Period template, cloned by JS; __i__ becomes the period index. Option values (like "وقت عادي") are what the database stores *@
+<template id="slotTemplate">
+    <div class="slot-row">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small">@T("النوع", "Type")</label>
+                <select name="slots[__i__].Label" class="form-select">
+                    <option value="وقت عادي">@T("وقت عادي", "Regular")</option>
+                    <option value="وقت الذروة">@T("وقت الذروة", "Peak")</option>
+                </select>
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small">@T("من", "From")</label>
+                <input type="time" name="slots[__i__].StartTime" class="form-control" required />
+            </div>
+            <div class="col-md-3 col-6">
+                <label class="form-label small">@T("إلى", "To")</label>
+                <input type="time" name="slots[__i__].EndTime" class="form-control" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">@T("السعر (دينار/kWh)", "Price (JOD/kWh)")</label>
+                <div class="d-flex gap-2">
+                    <input type="number" name="slots[__i__].PricePerKwh" class="form-control" step="0.01" min="0.01" max="100" inputmode="decimal" required />
+                    <button type="button" class="btn btn-quiet" data-remove-slot aria-label="@T("حذف الفترة", "Remove period")"><i class="bi bi-x-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+@section Scripts {
+    <script>
+        (function () {
+            var i = 0, box = document.getElementById('slotsContainer'), tpl = document.getElementById('slotTemplate').innerHTML;
+            function add() {
+                var div = document.createElement('div');
+                div.innerHTML = tpl.split('__i__').join(String(i++));
+                box.appendChild(div.firstElementChild);
+            }
+            document.getElementById('addSlot').addEventListener('click', add);
+            box.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-remove-slot]');
+                if (b && box.children.length > 1) b.closest('.slot-row').remove();
+            });
+            // Model binding stops at the first gap (slots[0], slots[2]), so renumber before submit
+            document.getElementById('pricingForm').addEventListener('submit', function () {
+                box.querySelectorAll('.slot-row').forEach(function (row, n) {
+                    row.querySelectorAll('[name^="slots["]').forEach(function (f) {
+                        f.name = f.name.replace(/^slots\[\d+\]/, 'slots[' + n + ']');
+                    });
+                });
+            });
+            add();
+        })();
+    </script>
+}

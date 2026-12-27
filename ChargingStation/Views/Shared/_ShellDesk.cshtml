@@ -1,0 +1,90 @@
+@* "Desk" shell for owner and station admin: fixed sidebar on large screens, drawer on mobile *@
+@{
+    var role = ViewBag.UserRole as string;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    // Current page or any of its sub-pages (Staff, AddStaff and EditStaff all highlight "Staff")
+    string Active(params string[] actions) =>
+        actions.Any(a => string.Equals(a, action, StringComparison.OrdinalIgnoreCase)) ? "active" : "";
+
+    var nav = role == "owner"
+        ? new (string Action, string Icon, string Label, string[] Also)[] {
+            ("Index", "bi-grid-1x2", T("نظرة عامة", "Overview"), new string[0]),
+            ("Stations", "bi-geo-alt", T("المحطات", "Stations"), new[] { "AddStation", "EditStation" }),
+            ("Admins", "bi-person-badge", T("مدراء المحطات", "Station admins"), new[] { "AddAdmin", "EditAdmin" }),
+            ("Connectors", "bi-plug", T("أنواع الشواحن", "Connector types"), new[] { "AddConnector" }),
+            ("Tiers", "bi-award", T("مستويات الولاء", "Loyalty tiers"), new string[0]),
+            ("Partners", "bi-gift", T("شركاء المكافآت", "Reward partners"), new[] { "AddPartner" }),
+            ("Settings", "bi-sliders", T("إعدادات النقاط", "Points settings"), new string[0]),
+            ("Support", "bi-life-preserver", T("الدعم الفني", "Support"), new string[0]) }
+        : new (string Action, string Icon, string Label, string[] Also)[] {
+            ("Index", "bi-grid-1x2", T("نظرة عامة", "Overview"), new string[0]),
+            ("Pricing", "bi-clock-history", T("جدول التسعير", "Pricing"), new[] { "AddPricing" }),
+            ("Offers", "bi-stars", T("عروض النقاط", "Points offers"), new[] { "AddOffer" }),
+            ("Staff", "bi-people", T("الطاقم", "Staff"), new[] { "AddStaff", "EditStaff", "StaffLog" }),
+            ("Reports", "bi-bar-chart", T("التقارير", "Reports"), new string[0]),
+            ("Reviews", "bi-chat-square-text", T("التقييمات", "Reviews"), new string[0]),
+            ("Connectors", "bi-plug", T("أنواع الشواحن", "Connector types"), new string[0]),
+            ("Support", "bi-life-preserver", T("الدعم الفني", "Support"), new[] { "CreateTicket" }),
+            ("Profile", "bi-person", T("حسابي", "My account"), new string[0]) };
+    var roleName = role == "owner" ? T("مالك النظام", "System owner") : T("مدير محطة", "Station admin");
+}
+<!doctype html>
+<html lang="@(IsEn ? "en" : "ar")" dir="@(IsEn ? "ltr" : "rtl")">
+<head>
+    <partial name="_Head" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    <div class="desk">
+        <header class="desk-top d-lg-none">
+            <partial name="_Brand" />
+            <div class="d-flex align-items-center gap-2">
+                <partial name="_Prefs" />
+                <button class="btn btn-quiet btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#deskNav" aria-controls="deskNav" aria-label="@T("القائمة", "Menu")">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+            </div>
+        </header>
+
+        <aside class="desk-side offcanvas-lg offcanvas-start" tabindex="-1" id="deskNav" aria-label="@T("القائمة الرئيسية", "Main menu")">
+            <div class="desk-side-inner">
+                <div class="d-flex align-items-center justify-content-between">
+                    <partial name="_Brand" />
+                    <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#deskNav" aria-label="@T("إغلاق", "Close")"></button>
+                </div>
+                <nav>
+                    <ul class="side-nav">
+                        @foreach (var item in nav)
+                        {
+                            <li>
+                                <a class="@Active(item.Also.Append(item.Action).ToArray())" asp-controller="@controller" asp-action="@item.Action">
+                                    <i class="bi @item.Icon"></i><span>@item.Label</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+                <div class="side-user">
+                    <i class="bi bi-person-circle fs-3 muted"></i>
+                    <div class="who">
+                        <strong>@ViewBag.CurrentUserName</strong>
+                        <span>@roleName</span>
+                    </div>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button type="submit" class="btn btn-quiet btn-sm" title="@T("تسجيل الخروج", "Sign out")" aria-label="@T("تسجيل الخروج", "Sign out")"><i class="bi bi-box-arrow-left flip"></i></button>
+                    </form>
+                </div>
+                <div class="d-none d-lg-block"><partial name="_Prefs" /></div>
+            </div>
+        </aside>
+
+        <main class="desk-main">
+            <partial name="_Flash" />
+            @RenderBody()
+        </main>
+    </div>
+    <partial name="_Scripts" />
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

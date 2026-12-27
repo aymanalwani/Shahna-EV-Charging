@@ -1,0 +1,52 @@
+@model ChargingStation.Models.Staff
+@{
+    ViewBag.Title = T("حسابي", "My account");
+    Layout = "_ShellThumb";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@Model.Name</h1>
+        <p class="sub num">@Model.Email</p>
+    </div>
+</div>
+
+@if (TempData["PasswordChanged"] != null)
+{
+    <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><span>@M(TempData["PasswordChanged"])</span></div>
+}
+<partial name="_ViewMsg" />
+
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T("البيانات الشخصية", "Personal details")</h2></div>
+    <form method="post" asp-action="Profile" class="panel-body">
+        <div class="mb-3">
+            <label class="form-label" for="name">@T("الاسم", "Name")</label>
+            <input type="text" id="name" name="name" value="@Model.Name" class="form-control" maxlength="100" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="email">@T("البريد الإلكتروني", "Email")</label>
+            <input type="email" id="email" value="@Model.Email" class="form-control" dir="ltr" disabled />
+            <span class="hint">@T("الإيميل ما بيتغيّر من هون", "Email can't be changed here")</span>
+        </div>
+        <div class="mb-4">
+            <label class="form-label" for="phone">@T("رقم الهاتف", "Phone")</label>
+            <input type="tel" id="phone" name="phone" value="@Model.Phone" class="form-control" dir="ltr" maxlength="10" inputmode="numeric" />
+        </div>
+        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-lg"></i> @T("حفظ التغييرات", "Save changes")</button>
+    </form>
+</section>
+
+<section class="panel mb-3">
+    <div class="panel-head"><h2>@T("كلمة المرور", "Password")</h2></div>
+    <div class="panel-body">
+        <p class="muted small">@T("بنبعت كود تحقق على", "We'll send a code to") <span class="num">@Model.Email</span></p>
+        <form method="post" asp-controller="Account" asp-action="SendChangePasswordOTP">
+            <button type="submit" class="btn btn-quiet w-100"><i class="bi bi-shield-lock"></i> @T("تغيير كلمة المرور", "Change password")</button>
+        </form>
+    </div>
+</section>
+
+<form asp-controller="Account" asp-action="Logout" method="post">
+    <button type="submit" class="btn btn-outline-danger w-100"><i class="bi bi-box-arrow-left flip"></i> @T("تسجيل الخروج", "Sign out")</button>
+</form>

@@ -1,0 +1,82 @@
+@* Station fields + map, shared by Add and Edit Station. Model is null when adding *@
+@model ChargingStation.Models.Station?
+@{
+    var price = Model != null
+        ? Model.KWhPrice.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        : ViewBag.KWhPrice?.ToString() ?? "";
+}
+
+
+<div class="panel-body">
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label class="form-label" for="StationName">@T("اسم المحطة", "Station name")</label>
+            <input type="text" id="StationName" name="StationName" class="form-control" value="@Model?.StationName" maxlength="100" required />
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="KWhPrice">@T("السعر الافتراضي (دينار / kWh)", "Default price (JOD / kWh)")</label>
+            <input type="number" id="KWhPrice" name="KWhPrice" class="form-control" dir="ltr" step="0.01" min="0.01" max="100" inputmode="decimal" value="@price" placeholder="0.15" required />
+            <span class="hint">@T("بينستعمل بأي وقت ما إله تسعيرة خاصة", "Used whenever no special pricing applies")</span>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label" for="AdminId">@T("المدير المسؤول", "Station admin")</label>
+            <select id="AdminId" name="AdminId" class="form-select">
+                <option value="">@T("بدون مدير", "No admin")</option>
+                @if (ViewBag.Admins != null)
+                {
+                    foreach (var admin in ViewBag.Admins)
+                    {
+                        <option value="@admin.AdminId" selected="@(Model != null && admin.AdminId == Model.AdminId)">@admin.Name</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+<div class="panel-body border-top">
+    <label class="form-label" for="coordsDisplay">@T("موقع المحطة", "Location")</label>
+    <p class="muted small mb-2">@T("اضغط على الخريطة أو ابحث عن مكان لتحديد الموقع.", "Click the map or search for a place to set the location.")</p>
+    <div id="map" class="map mb-2"></div>
+    <div class="d-flex align-items-center gap-2">
+        <input type="text" id="coordsDisplay" class="form-control form-control-sm num" style="max-width:240px" value="@Model?.LocationCoordinates" placeholder="@T("لسا ما انختار", "Not set yet")" readonly />
+        <input type="hidden" name="LocationCoordinates" id="LocationCoordinates" value="@Model?.LocationCoordinates" />
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.js"></script>
+<script>
+    (function () {
+        var existing = @Json.Serialize(Model?.LocationCoordinates ?? ""); // Json.Serialize: a safe JS string whatever it contains
+        var lat = 31.9539, lng = 35.9106, has = false;
+        var parts = existing.split(',');
+        if (parts.length === 2 && !isNaN(parseFloat(parts[0])) && !isNaN(parseFloat(parts[1]))) {
+            lat = parseFloat(parts[0]); lng = parseFloat(parts[1]); has = true;
+        }
+        var map = L.map('map').setView([lat, lng], has ? 14 : 12);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap contributors' }).addTo(map);
+
+        var pin = L.divIcon({
+            html: '<svg class="map-pin" viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M24 2.5C14.06 2.5 6 10.3 6 19.92 6 32.6 24 45.5 24 45.5S42 32.6 42 19.92C42 10.3 33.94 2.5 24 2.5ZM27.2 8.6 15.4 23.3h7.3l-3 12.1L32.6 20h-7.4l2-11.4Z"/></svg>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 29]
+        });
+        var marker = has ? L.marker([lat, lng], { icon: pin }).addTo(map) : null;
+
+        function setPoint(latlng) {
+            var coords = latlng.lat.toFixed(4) + ', ' + latlng.lng.toFixed(4);
+            document.getElementById('coordsDisplay').value = coords;
+            document.getElementById('LocationCoordinates').value = coords;
+            if (marker) marker.setLatLng(latlng); else marker = L.marker(latlng, { icon: pin }).addTo(map);
+        }
+        map.on('click', function (e) { setPoint(e.latlng); });
+
+        if (L.Control.geocoder) {
+            L.Control.geocoder({ defaultMarkGeocode: false, placeholder: @Json.Serialize(T("ابحث عن مكان…", "Search a place…")) })
+                .on('markgeocode', function (e) { map.setView(e.geocode.center, 15); setPoint(e.geocode.center); })
+                .addTo(map);
+        }
+    })();
+</script>

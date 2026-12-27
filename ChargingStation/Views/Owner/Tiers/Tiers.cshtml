@@ -1,0 +1,127 @@
+@model List<ChargingStation.Models.TierConfig>
+@{
+    ViewBag.Title = T("مستويات الولاء", "Loyalty tiers");
+    Layout = "_ShellDesk";
+    var dist = ViewBag.TierDistribution as Dictionary<string, int>;
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("مستويات الولاء", "Loyalty tiers")</h1>
+        <p class="sub">@T("نقاط الجلسة = (نقاط الشحن × مضاعف Happy Hour) + مكافأة المستوى. المستوى حسب مجموع نقاط العميل بكل المحطات.", "Session points = (charge points × happy hour multiplier) + tier bonus. The tier follows the customer's lifetime points across all stations.")</p>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <form method="post" asp-controller="Owner" asp-action="SaveTiers" id="tiersForm" class="panel">
+            <div class="panel-head">
+                <h2>@T("المستويات", "Tiers")</h2>
+                <button type="button" class="btn btn-quiet btn-sm" id="addTier"><i class="bi bi-plus-lg"></i> @T("إضافة مستوى", "Add tier")</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>@T("اسم المستوى", "Tier name")</th>
+                            <th>@T("من نقطة", "From points")</th>
+                            <th>@T("مكافأة لكل جلسة", "Bonus per session")</th>
+                            <th><span class="visually-hidden">@T("حذف", "Delete")</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tiersBody">
+                        @foreach (var t in Model ?? new())
+                        {
+                            <tr>
+                                <td><input type="text" class="form-control form-control-sm tier-name" value="@t.TierName" maxlength="20" aria-label="@T("اسم المستوى", "Tier name")" required /></td>
+                                <td><input type="number" class="form-control form-control-sm tier-min" value="@t.MinPoints" min="0" aria-label="@T("من نقطة", "From points")" required /></td>
+                                <td><input type="number" class="form-control form-control-sm tier-bonus" value="@t.BonusPoints" min="0" max="10000" aria-label="@T("مكافأة لكل جلسة", "Bonus per session")" required /></td>
+                                <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-tier aria-label="@T("حذف", "Delete")"><i class="bi bi-trash"></i></button></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyState" class="empty" @(Model != null && Model.Any() ? "hidden" : null)><i class="bi bi-award"></i>@T("ما في مستويات لسا. اضغط \"إضافة مستوى\".", "No tiers yet. Press \"Add tier\".")</div>
+
+            <div class="panel-body border-top small">
+                <span class="muted">@T("مثال: جلسة أساسها 100 نقطة مع أعلى مكافأة", "Example: a 100-point session with the top bonus")</span>
+                <div class="mt-1 num fw-semibold">100 <span id="ex-bonus">+0</span> = <span id="ex-total" class="text-success">100</span></div>
+            </div>
+            <div class="panel-foot">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ المستويات", "Save tiers")</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="panel">
+            <div class="panel-head"><h2>@T("العملاء حسب المستوى", "Customers by tier")</h2></div>
+            @if (dist != null && dist.Any())
+            {
+                <ul class="list-rows">
+                    @foreach (var kvp in dist)
+                    {
+                        <li><span class="fw-semibold">@kvp.Key</span><span class="num">@kvp.Value</span></li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-people"></i>@T("ما في عملاء لسا", "No customers yet")</div>
+            }
+        </section>
+    </div>
+</div>
+
+<template id="tierTemplate">
+    <tr>
+        <td><input type="text" class="form-control form-control-sm tier-name" maxlength="20" aria-label="@T("اسم المستوى", "Tier name")" required /></td>
+        <td><input type="number" class="form-control form-control-sm tier-min" value="0" min="0" aria-label="@T("من نقطة", "From points")" required /></td>
+        <td><input type="number" class="form-control form-control-sm tier-bonus" value="0" min="0" max="10000" aria-label="@T("مكافأة لكل جلسة", "Bonus per session")" required /></td>
+        <td><button type="button" class="btn btn-outline-danger btn-sm" data-remove-tier aria-label="@T("حذف", "Delete")"><i class="bi bi-trash"></i></button></td>
+    </tr>
+</template>
+
+@section Scripts {
+    <script>
+        (function () {
+            var body = document.getElementById('tiersBody'), empty = document.getElementById('emptyState');
+            var msgLast = @Json.Serialize(T("هاد آخر مستوى، بدك تحذفه فعلاً؟", "This is the last tier. Delete it?"));
+            var msgNone = @Json.Serialize(T("لازم تضيف مستوى واحد على الأقل قبل الحفظ", "Add at least one tier before saving"));
+
+            function refresh() {
+                var max = 0;
+                body.querySelectorAll('.tier-bonus').forEach(function (i) { max = Math.max(max, parseInt(i.value) || 0); });
+                document.getElementById('ex-bonus').textContent = '+' + max;
+                document.getElementById('ex-total').textContent = 100 + max;
+                empty.hidden = body.children.length > 0;
+            }
+            document.getElementById('addTier').addEventListener('click', function () {
+                body.insertAdjacentHTML('beforeend', document.getElementById('tierTemplate').innerHTML);
+                body.lastElementChild.querySelector('.tier-name').focus();
+                refresh();
+            });
+            body.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-remove-tier]');
+                if (!b) return;
+                if (body.children.length <= 1 && !confirm(msgLast)) return;
+                b.closest('tr').remove();
+                refresh();
+            });
+            body.addEventListener('input', refresh);
+
+            // Before submit: number the names by current row order (tiers[0], tiers[1]...)
+            document.getElementById('tiersForm').addEventListener('submit', function (e) {
+                var rows = body.querySelectorAll('tr');
+                if (rows.length === 0) { e.preventDefault(); alert(msgNone); return; }
+                rows.forEach(function (row, i) {
+                    row.querySelector('.tier-name').name = 'tiers[' + i + '].TierName';
+                    row.querySelector('.tier-min').name = 'tiers[' + i + '].MinPoints';
+                    row.querySelector('.tier-bonus').name = 'tiers[' + i + '].BonusPoints';
+                });
+            });
+            refresh();
+        })();
+    </script>
+}

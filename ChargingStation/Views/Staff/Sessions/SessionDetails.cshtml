@@ -1,0 +1,47 @@
+@model ChargingStation.Models.ChargingSession
+@{
+    Layout = "_ShellThumb";
+    ViewData["Title"] = T("إنهاء الجلسة", "End session");
+}
+
+<div class="page-head">
+    <div>
+        <h1 class="plate">@Model.Customer?.PlateNumber</h1>
+        <p class="sub">@Model.Customer?.Name</p>
+    </div>
+    <div class="tools">
+        <a asp-action="ActiveSessions" class="btn btn-quiet"><i class="bi bi-arrow-right flip"></i> @T("رجوع", "Back")</a>
+    </div>
+</div>
+
+<section class="panel mb-3">
+    <dl class="facts">
+        <div><dt>@T("بلّشت", "Started")</dt><dd class="num">@Model.StartTime?.ToString("HH:mm")</dd></div>
+        <div><dt>@T("الوقت المنقضي", "Elapsed")</dt><dd class="num text-success" data-elapsed="@Model.StartTime?.ToString("o")">--:--:--</dd></div>
+    </dl>
+    <div class="panel-body border-top small muted">
+        <i class="bi bi-telephone"></i> <span class="num">@(Model.Customer?.Phone ?? "—")</span>
+        · <span class="num">@(Model.Customer?.Email ?? "—")</span>
+    </div>
+</section>
+
+<partial name="_ViewMsg" />
+
+<form asp-action="EndSession" method="post" enctype="multipart/form-data" class="panel">
+    <div class="panel-head"><h2>@T("إنهاء الجلسة", "End session")</h2></div>
+    <div class="panel-body">
+        <input type="hidden" name="sessionId" value="@Model.SessionId" />
+        <div class="mb-3">
+            <label class="form-label" for="kwh">@T("الطاقة على العداد (kWh)", "Energy on the meter (kWh)")</label>
+            <input type="number" id="kwh" step="0.01" min="0.01" max="1000" name="kWhConsumed" class="form-control plate-input" inputmode="decimal" placeholder="0.00" required />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="meterPhoto">@T("صورة عداد الماكينة", "Photo of the charger meter")</label>
+            <input type="file" id="meterPhoto" name="meterPhoto" accept="image/jpeg,image/png,image/webp" capture="environment" class="form-control form-control-lg" required />
+            <span class="hint">@T("JPG أو PNG أو WEBP، أقل من 5MB", "JPG, PNG or WEBP, under 5MB")</span>
+        </div>
+        <button type="submit" class="btn btn-charge big-action mt-2">
+            <i class="bi bi-check2-circle"></i> @T("إنهاء الجلسة", "End session")
+        </button>
+    </div>
+</form>

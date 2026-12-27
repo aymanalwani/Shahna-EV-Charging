@@ -1,0 +1,33 @@
+@* Disabled records with a Reactivate button. Takes Model (Id, Name, Detail), ViewData["ListTitle"] and ViewData["ListAction"] *@
+@model IEnumerable<(int Id, string Name, string? Detail)>
+
+@if (Model.Any())
+{
+    <section class="panel mt-4">
+        <div class="panel-head">
+            <h2 class="muted"><i class="bi bi-archive"></i> @ViewData["ListTitle"] <span class="num">(@Model.Count())</span></h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="muted">@item.Name</td>
+                            <td class="muted">@item.Detail</td>
+                            <td>
+                                <form asp-action="@(ViewData["ListAction"] as string)" method="post" class="row-actions"
+                                      data-confirm="@T("متأكد بدك ترجّعه فعّال؟", "Reactivate this record?")">
+                                    <input type="hidden" name="id" value="@item.Id" />
+                                    <button type="submit" class="btn btn-sm btn-quiet">
+                                        <i class="bi bi-arrow-counterclockwise"></i> @T("إعادة تفعيل", "Reactivate")
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}

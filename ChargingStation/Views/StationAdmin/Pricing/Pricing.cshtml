@@ -1,0 +1,67 @@
+@model List<ChargingStation.Models.PricingSchedule>
+@{
+    ViewBag.Title = T("جدول التسعير", "Pricing");
+    Layout = "_ShellDesk";
+    bool hasDate = ViewBag.DisplayDate as string != "لا توجد تسعيرة";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("جدول التسعير", "Pricing")</h1>
+        <p class="sub">
+            @if (hasDate)
+            {
+                @T("التسعيرة الحالية، سارية من", "Current pricing, effective") <span class="num">@ViewBag.DisplayDate</span>
+            }
+            else
+            {
+                @T("السعر الافتراضي:", "Default price:") <span class="num">@ViewBag.DefaultPrice</span> @T("دينار / kWh", "JOD / kWh")
+            }
+        </p>
+    </div>
+    <div class="tools">
+        <a asp-action="AddPricing" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("تسعيرة جديدة", "New pricing")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-clock-history"></i>@T("ما في تسعيرة مخصّصة. النظام بيستعمل السعر الافتراضي", "No custom pricing. The default price is used:") <span class="num">@ViewBag.DefaultPrice</span></div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("الفترة", "Period")</th>
+                        <th>@T("الوقت", "Time")</th>
+                        <th class="text-end">@T("السعر (دينار/kWh)", "Price (JOD/kWh)")</th>
+                        <th><span class="visually-hidden">@T("حذف", "Delete")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var slot in Model)
+                    {
+                        bool peak = slot.Label == "وقت الذروة";
+                        <tr>
+                            <td>
+                                @if (peak) { <span class="status status-warn">@T("وقت الذروة", "Peak")</span> }
+                                else { <span class="status status-idle">@T("وقت عادي", "Regular")</span> }
+                            </td>
+                            <td class="num">@slot.StartTime.ToString("HH:mm") – @slot.EndTime.ToString("HH:mm")</td>
+                            <td class="num text-end fw-semibold">@slot.PricePerKwh</td>
+                            <td>
+                                <form method="post" asp-action="DeletePricingSlot" asp-route-id="@slot.PriceId" class="row-actions"
+                                      data-confirm="@T("متأكد بدك تحذف هالفترة؟", "Delete this period?")">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("حذف", "Delete")"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

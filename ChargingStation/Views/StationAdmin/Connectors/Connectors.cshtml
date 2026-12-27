@@ -1,0 +1,42 @@
+@model IEnumerable<ChargingStation.Models.ConnectorType>
+@{
+    ViewBag.Title = T("أنواع الشواحن", "Connector types");
+    Layout = "_ShellDesk";
+    var selectedIds = ViewBag.SelectedIds as List<int> ?? new List<int>();
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("أنواع الشواحن بالمحطة", "Connectors at this station")</h1>
+        <p class="sub">@T("علّم الأنواع المتوفرة عندك. العملاء بيشوفوها على الخريطة.", "Tick the types you have. Customers see them on the map.")</p>
+    </div>
+</div>
+
+<form asp-action="SaveConnectors" method="post" class="panel">
+    <div class="panel-body">
+        @if (!Model.Any())
+        {
+            <div class="empty"><i class="bi bi-plug"></i>@T("ما في أنواع شواحن معرّفة بالنظام لسا", "No connector types defined yet")</div>
+        }
+        else
+        {
+            <div class="row g-2">
+                @foreach (var c in Model)
+                {
+                    <div class="col-md-4 col-sm-6">
+                        <label class="check-tile">
+                            <input type="checkbox" class="form-check-input" name="connectorIds" value="@c.ConnectorTypeId" @(selectedIds.Contains(c.ConnectorTypeId) ? "checked" : "") />
+                            <span>
+                                <strong class="d-block">@c.Name</strong>
+                                <span class="muted small num">@c.Code</span>
+                            </span>
+                        </label>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="panel-foot">
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ التغييرات", "Save changes")</button>
+    </div>
+</form>

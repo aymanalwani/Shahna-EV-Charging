@@ -1,0 +1,30 @@
+@{
+    Layout = "_ShellThumb";
+    ViewData["Title"] = T("جلسة شحن جديدة", "New charging session");
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("جلسة شحن جديدة", "New charging session")</h1>
+        <p class="sub">@T("اكتب رقم لوحة السيارة. إذا السيارة جديدة، بتسجّل العميل بالخطوة الجاية.", "Enter the car's plate number. If the car is new, you'll register the customer next.")</p>
+    </div>
+</div>
+
+<section class="panel">
+    <div class="panel-body">
+        <partial name="_ViewMsg" />
+
+        <form asp-action="StartSession" method="post">
+            <label class="form-label" for="plateNumber">@T("رقم اللوحة", "Plate number")</label>
+            <input type="text" id="plateNumber" name="plateNumber" class="form-control plate-input"
+                   placeholder="12-34567" inputmode="numeric" autocomplete="off"
+                   pattern="^\d{1,2}-\d{1,5}$" title="@T("رقم أو رقمين، شرطة، ثم من 1 لـ 5 أرقام", "1–2 digits, a dash, then 1–5 digits")"
+                   required autofocus />
+            <span class="hint">@T("الصيغة: رقم المحافظة - رقم السيارة، مثل", "Format: region - number, e.g.") <span class="num">12-34567</span></span>
+
+            <button type="submit" class="btn btn-charge big-action mt-4">
+                <i class="bi bi-lightning-charge"></i> @T("بدء الشحن", "Start charging")
+            </button>
+        </form>
+    </div>
+</section>

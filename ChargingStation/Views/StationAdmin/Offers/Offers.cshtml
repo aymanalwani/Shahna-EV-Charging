@@ -1,0 +1,71 @@
+@model IEnumerable<ChargingStation.Models.HappyHour>
+@{
+    ViewBag.Title = T("عروض النقاط", "Points offers");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("عروض النقاط", "Points offers")</h1>
+        <p class="sub">@T("ساعات بنقاط مضاعفة (Happy Hour)", "Happy hours with multiplied points")</p>
+    </div>
+    <div class="tools">
+        <a asp-action="AddOffer" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("عرض جديد", "New offer")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-stars"></i>@T("ما في عروض لسا", "No offers yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("الوقت", "Time")</th>
+                        <th>@T("المضاعف", "Multiplier")</th>
+                        <th>@T("اليوم", "Day")</th>
+                        <th>@T("الحالة", "Status")</th>
+                        <th><span class="visually-hidden">@T("إجراءات", "Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var offer in Model)
+                    {
+                        var day = Ui.Day(offer.DayOfWeek);
+                        <tr>
+                            <td class="num">@offer.StartTime.ToString("HH:mm") – @offer.EndTime.ToString("HH:mm")</td>
+                            <td class="num fw-semibold">×@offer.PointsMultiplier</td>
+                            <td>@T(day.Ar, day.En)</td>
+                            <td>
+                                @if (offer.IsActive == true)
+                                {
+                                    <span class="status status-on">@T("مفعّل", "Active")</span>
+                                }
+                                else
+                                {
+                                    <span class="status status-idle">@T("موقوف", "Paused")</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="row-actions">
+                                    <form asp-action="ToggleOffer" method="post">
+                                        <input type="hidden" name="id" value="@offer.HappyHourId" />
+                                        <button type="submit" class="btn btn-quiet btn-sm">@(offer.IsActive == true ? T("إيقاف", "Pause") : T("تفعيل", "Activate"))</button>
+                                    </form>
+                                    <form asp-action="DeleteOffer" method="post" data-confirm="@T("متأكد بدك تحذف هالعرض؟", "Delete this offer?")">
+                                        <input type="hidden" name="id" value="@offer.HappyHourId" />
+                                        <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("حذف", "Delete")"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

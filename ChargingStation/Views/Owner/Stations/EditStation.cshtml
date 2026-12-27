@@ -1,0 +1,24 @@
+@model ChargingStation.Models.Station
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("تعديل محطة", "Edit station");
+}
+
+<div class="page-head">
+    <div><h1>@T("تعديل:", "Edit:") @Model.StationName</h1></div>
+    <div class="tools">
+        <a asp-action="Stations" asp-controller="Owner" class="btn btn-quiet"><i class="bi bi-arrow-right flip"></i> @T("المحطات", "Stations")</a>
+    </div>
+</div>
+
+<partial name="_ViewMsg" />
+
+<form method="post" asp-action="EditStation" asp-controller="Owner" class="panel">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="StationId" value="@Model.StationId" />
+    <partial name="~/Views/Owner/Stations/_StationForm.cshtml" model="Model" />
+    <div class="panel-foot">
+        <a asp-action="Stations" asp-controller="Owner" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ التعديلات", "Save changes")</button>
+    </div>
+</form>

@@ -1,0 +1,13 @@
+@* Page-level messages (ViewBag) when the controller returns a view without redirecting *@
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger" role="alert"><i class="bi bi-exclamation-circle"></i><span>@M(ViewBag.Error)</span></div>
+}
+@if (ViewBag.Success != null)
+{
+    <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><span>@M(ViewBag.Success)</span></div>
+}
+@if (ViewBag.Message != null)
+{
+    <div class="alert alert-success" role="status"><i class="bi bi-check-circle"></i><span>@M(ViewBag.Message)</span></div>
+}

@@ -1,0 +1,36 @@
+@model List<ChargingStation.Models.SupportTicket>
+@{
+    ViewData["Title"] = T("الدعم الفني", "Support");
+    Layout = "_ShellThumb";
+}
+
+<div class="page-head">
+    <div><h1>@T("الدعم الفني", "Support")</h1></div>
+    <div class="tools">
+        <a asp-action="CreateTicket" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("طلب جديد", "New request")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (Model.Any())
+    {
+        <ul class="list-rows">
+            @foreach (var ticket in Model)
+            {
+                <li>
+                    <div class="flex-grow-1">
+                        <div class="fw-semibold">@ticket.Title</div>
+                        <div class="muted small">@ticket.Description</div>
+                        <div class="muted small num">@ticket.CreatedAt?.ToString("yyyy/MM/dd")</div>
+                    </div>
+                    @{ var st = Ui.Ticket(ticket.Status); }
+                    <span class="status @st.Css">@T(st.Ar, st.En)</span>
+                </li>
+            }
+        </ul>
+    }
+    else
+    {
+        <div class="empty"><i class="bi bi-life-preserver"></i>@T("ما في طلبات دعم لسا", "No support requests yet")</div>
+    }
+</section>

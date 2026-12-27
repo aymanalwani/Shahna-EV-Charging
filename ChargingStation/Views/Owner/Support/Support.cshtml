@@ -1,0 +1,87 @@
+@model List<ChargingStation.Models.SupportTicket>
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("الدعم الفني", "Support");
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("تذاكر الدعم الفني", "Support tickets")</h1>
+        <p class="sub"><span class="num">@Model.Count(t => t.Status != "Closed")</span> @T("تذكرة مفتوحة", "open tickets")</p>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-life-preserver"></i>@T("ما في تذاكر دعم لسا", "No support tickets yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("التذكرة", "Ticket")</th>
+                        <th>@T("من", "From")</th>
+                        <th>@T("الحالة", "Status")</th>
+                        <th>@T("فُتحت", "Opened")</th>
+                        <th>@T("أُغلقت", "Closed")</th>
+                        <th><span class="visually-hidden">@T("إجراءات", "Actions")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ticket in Model)
+                    {
+                        var st = Ui.Ticket(ticket.Status);
+                        bool fromAdmin = ticket.AdminId != null;
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@ticket.Title</div>
+                                <div class="muted small">@ticket.Description</div>
+                            </td>
+                            <td>
+                                <div>@(fromAdmin ? ticket.Admin?.Name ?? "—" : ticket.Customer?.Name ?? "—")</div>
+                                <div class="muted small">@(fromAdmin ? T("مدير محطة", "Station admin") : T("عميل", "Customer")) · <span class="num">@(fromAdmin ? (ticket.Admin?.Phone ?? "—") : (ticket.Customer?.Phone ?? "—"))</span></div>
+                            </td>
+                            <td><span class="status @st.Css">@T(st.Ar, st.En)</span></td>
+                            <td class="num muted">@ticket.CreatedAt?.ToString("yyyy/MM/dd")</td>
+                            <td class="num muted">@(ticket.ResolvedAt?.ToString("yyyy/MM/dd") ?? "—")</td>
+                            <td>
+                                <div class="row-actions">
+                                    @if (ticket.Status != "InProgress" && ticket.Status != "Closed")
+                                    {
+                                        <form asp-action="UpdateTicketStatus" asp-controller="Owner" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@ticket.TicketId" />
+                                            <input type="hidden" name="status" value="InProgress" />
+                                            <button type="submit" class="btn btn-quiet btn-sm">@T("قيد المعالجة", "In progress")</button>
+                                        </form>
+                                    }
+                                    @if (ticket.Status != "Closed")
+                                    {
+                                        <form asp-action="UpdateTicketStatus" asp-controller="Owner" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@ticket.TicketId" />
+                                            <input type="hidden" name="status" value="Closed" />
+                                            <button type="submit" class="btn btn-quiet btn-sm"><i class="bi bi-check2"></i> @T("إغلاق", "Close")</button>
+                                        </form>
+                                    }
+                                    @if (ticket.Status == "Closed")
+                                    {
+                                        <form asp-action="UpdateTicketStatus" asp-controller="Owner" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@ticket.TicketId" />
+                                            <input type="hidden" name="status" value="InProgress" />
+                                            <button type="submit" class="btn btn-quiet btn-sm">@T("إعادة فتح", "Reopen")</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

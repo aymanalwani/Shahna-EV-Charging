@@ -1,0 +1,51 @@
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("مدير جديد", "Add admin");
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("مدير محطة جديد", "New station admin")</h1>
+        <p class="sub">@T("كلمة المرور بتنعمل تلقائياً وبتطلعلك بعد الحفظ. المدير لازم يغيّرها بأول دخول.", "A password is generated and shown after saving. The admin must change it on first sign-in.")</p>
+    </div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form method="post" asp-action="AddAdmin" asp-controller="Owner" class="panel">
+        @Html.AntiForgeryToken()
+        <div class="panel-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="Name">@T("الاسم الكامل", "Full name")</label>
+                    <input type="text" id="Name" name="Name" class="form-control" maxlength="100" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Phone">@T("رقم الهاتف", "Phone")</label>
+                    <input type="tel" id="Phone" name="Phone" class="form-control" dir="ltr" placeholder="07XXXXXXXX" maxlength="10" inputmode="numeric" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Email">@T("البريد الإلكتروني", "Email")</label>
+                    <input type="email" id="Email" name="Email" class="form-control" dir="ltr" placeholder="name@example.com" required />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="Stations">@T("المحطة (اختياري)", "Station (optional)")</label>
+                    <select id="Stations" name="Stations" class="form-select">
+                        <option value="">@T("بدون محطة", "No station")</option>
+                        @if (ViewBag.Stations != null)
+                        {
+                            foreach (var station in ViewBag.Stations)
+                            {
+                                <option value="@station.StationId">@station.StationName</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="panel-foot">
+            <a asp-action="Admins" asp-controller="Owner" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ", "Save")</button>
+        </div>
+    </form>
+</div>

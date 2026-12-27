@@ -1,0 +1,29 @@
+@model ChargingStation.Models.ConnectorType
+@{
+    ViewBag.Title = T("نوع شاحن جديد", "New connector type");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div><h1>@T("نوع شاحن جديد", "New connector type")</h1></div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form asp-controller="Owner" asp-action="AddConnector" method="post" class="panel">
+        <div class="panel-body">
+            <div class="mb-3">
+                <label class="form-label" for="Name">@T("اسم النوع", "Name")</label>
+                <input type="text" id="Name" name="Name" class="form-control" placeholder="@T("مثال: شحن أوروبي سريع", "e.g. European fast charge")" maxlength="100" required value="@Model?.Name" />
+            </div>
+            <div>
+                <label class="form-label" for="Code">@T("الكود", "Code")</label>
+                <input type="text" id="Code" name="Code" class="form-control" dir="ltr" placeholder="CCS2" maxlength="30" required value="@Model?.Code" />
+            </div>
+        </div>
+        <div class="panel-foot">
+            <a asp-controller="Owner" asp-action="Connectors" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("إضافة", "Add")</button>
+        </div>
+    </form>
+</div>

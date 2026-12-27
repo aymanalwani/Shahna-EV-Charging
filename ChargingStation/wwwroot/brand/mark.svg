@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="شحنة">
+  <!-- دبوس خريطة فيه برق مقصوص: المحطة على الخريطة + الشحن. لون واحد (currentColor) -->
+  <path fill="currentColor" fill-rule="evenodd"
+        d="M24 2.5C14.06 2.5 6 10.3 6 19.92 6 32.6 24 45.5 24 45.5S42 32.6 42 19.92C42 10.3 33.94 2.5 24 2.5Z
+           M27.2 8.6 15.4 23.3h7.3l-3 12.1L32.6 20h-7.4l2-11.4Z"/>
+</svg>

@@ -1,0 +1,52 @@
+@model IEnumerable<ChargingStation.Models.ConnectorType>
+@{
+    ViewBag.Title = T("أنواع الشواحن", "Connector types");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("أنواع الشواحن", "Connector types")</h1>
+        <p class="sub">@T("القائمة اللي بيختار منها مدراء المحطات", "The list station admins pick from")</p>
+    </div>
+    <div class="tools">
+        <a asp-controller="Owner" asp-action="AddConnector" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("نوع جديد", "New type")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-plug"></i>@T("ما في أنواع شواحن لسا", "No connector types yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("الاسم", "Name")</th>
+                        <th>@T("الكود", "Code")</th>
+                        <th><span class="visually-hidden">@T("حذف", "Delete")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var c in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@c.Name</td>
+                            <td><code class="num">@c.Code</code></td>
+                            <td>
+                                <form asp-controller="Owner" asp-action="DeleteConnector" method="post" class="row-actions"
+                                      data-confirm="@T($"حذف النوع {c.Name}؟", $"Delete {c.Name}?")">
+                                    <input type="hidden" name="id" value="@c.ConnectorTypeId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("حذف", "Delete")"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

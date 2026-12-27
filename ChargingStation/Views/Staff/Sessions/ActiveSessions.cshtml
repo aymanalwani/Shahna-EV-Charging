@@ -1,0 +1,56 @@
+@model List<ChargingStation.Models.ChargingSession>
+@{
+    Layout = "_ShellThumb";
+    ViewData["Title"] = T("الجلسات الجارية", "Active sessions");
+}
+
+@if (TempData["NewCustomerPassword"] != null)
+{
+    var login = TempData["NewCustomerLogin"] as string;
+    <div class="alert alert-warning d-block">
+        <strong class="d-block mb-2"><i class="bi bi-key-fill"></i> @T("بيانات دخول العميل الجديد:", "New customer sign-in:") @TempData["NewCustomerName"]</strong>
+        @if (!string.IsNullOrEmpty(login))
+        {
+            <div>@T("الإيميل:", "Email:") <strong class="num">@login</strong></div>
+        }
+        <div>@T("كلمة المرور المؤقتة:", "Temporary password:") <strong class="num fs-5">@TempData["NewCustomerPassword"]</strong></div>
+        <small class="d-block mt-2">@T("أعطِ كلمة المرور للعميل الآن، ما رح تظهر مرة ثانية. لازم يغيّرها بأول دخول.", "Give this password to the customer now; it won't be shown again. They must change it on first sign-in.")</small>
+    </div>
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("الجلسات الجارية", "Active sessions")</h1>
+        <p class="sub"><span class="num">@Model.Count</span> @T("سيارة عم تشحن", Model.Count == 1 ? "car charging" : "cars charging")</p>
+    </div>
+    <div class="tools">
+        <a asp-action="StartSession" class="btn btn-charge"><i class="bi bi-plus-circle"></i> @T("جلسة جديدة", "New session")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-lightning-charge"></i>@T("ما في جلسات شحن جارية هلأ", "No sessions in progress")</div>
+    }
+    else
+    {
+        <ul class="list-rows">
+            @foreach (var session in Model)
+            {
+                <li>
+                    <a asp-action="SessionDetails" asp-route-id="@session.SessionId" class="stretch-row">
+                        <div>
+                            <div class="plate fs-5 fw-bold">@session.Customer?.PlateNumber</div>
+                            <div class="muted small">@session.Customer?.Name · @T("من", "since") <span class="num">@session.StartTime?.ToString("HH:mm")</span></div>
+                        </div>
+                        <div class="text-end">
+                            <div class="num fw-semibold text-success" data-elapsed="@session.StartTime?.ToString("o")">--:--:--</div>
+                            <div class="small">@T("إنهاء", "End") <i class="bi bi-chevron-left flip"></i></div>
+                        </div>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+</section>

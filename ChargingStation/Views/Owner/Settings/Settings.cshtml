@@ -1,0 +1,51 @@
+@model ChargingStation.Models.SystemSetting
+@{
+    ViewBag.Title = T("إعدادات النقاط", "Points settings");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("إعدادات النقاط", "Points settings")</h1>
+        <p class="sub">@T("بتنطبق على كل المحطات بالنظام", "Applies to every station")</p>
+    </div>
+</div>
+
+<div class="form-narrow">
+    @if (Model == null)
+    {
+        <div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i><span>@T("تعذّر تحميل الإعدادات.", "Couldn't load the settings.")</span></div>
+    }
+    else
+    {
+        <form asp-controller="Owner" asp-action="Settings" method="post" class="panel">
+            <div class="panel-body">
+                <label class="form-label" for="pointsPerDinar">@T("نقاط لكل دينار", "Points per dinar")</label>
+                <div class="input-group">
+                    <input type="number" id="pointsPerDinar" name="pointsPerDinar" class="form-control form-control-lg" value="@Model.PointsPerDinar" min="0" max="1000" required />
+                    <span class="input-group-text">@T("نقطة / دينار", "pts / JOD")</span>
+                </div>
+                <span class="hint">@T("كم نقطة بياخد العميل مقابل كل دينار بيدفعه.", "How many points a customer earns per dinar spent.")</span>
+            </div>
+            <div class="panel-body border-top small">
+                <span class="muted">@T("مثال: جلسة بـ 5 دنانير", "Example: a 5 JOD session")</span>
+                <div class="mt-1"><span class="num">5 × <span id="preview-rate">@Model.PointsPerDinar</span> = <strong id="preview-result">@(5 * Model.PointsPerDinar)</strong></span> @T("نقطة", "points")
+                    <span class="muted">@T("(قبل Happy Hour ومكافأة المستوى)", "(before happy hour and tier bonus)")</span></div>
+            </div>
+            <div class="panel-foot">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ الإعدادات", "Save settings")</button>
+            </div>
+        </form>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        var rateInput = document.getElementById('pointsPerDinar');
+        if (rateInput) rateInput.addEventListener('input', function () {
+            var rate = parseInt(this.value) || 0;
+            document.getElementById('preview-rate').textContent = rate;
+            document.getElementById('preview-result').textContent = 5 * rate;
+        });
+    </script>
+}

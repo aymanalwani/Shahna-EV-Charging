@@ -1,0 +1,38 @@
+@model ChargingStation.Models.ChargingSession
+@{
+    ViewData["Title"] = T("تقييم الجلسة", "Rate session");
+    Layout = "_ShellThumb";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("قيّم تجربتك", "Rate your visit")</h1>
+        <p class="sub"><i class="bi bi-geo-alt"></i> @(Model.Station?.StationName ?? "—") · @T("الموظف:", "Staff:") @(Model.Staff?.Name ?? "—")</p>
+    </div>
+</div>
+
+<partial name="_ViewMsg" />
+
+<form method="post" asp-action="AddReview" class="panel">
+    <input type="hidden" name="sessionId" value="@Model.SessionId" />
+
+    <fieldset class="panel-body text-center">
+        <legend class="form-label fs-6">@T("تقييمك", "Your rating")</legend>
+        <div class="stars" role="radiogroup" aria-label="@T("تقييمك", "Your rating")">
+            @for (int i = 5; i >= 1; i--)
+            {
+                <input type="radio" id="star@(i)" name="rating" value="@i" class="visually-hidden" required />
+                <label for="star@(i)" title="@i"><i class="bi bi-star-fill"></i><span class="visually-hidden">@i</span></label>
+            }
+        </div>
+    </fieldset>
+
+    <div class="panel-body border-top">
+        <label class="form-label" for="comment">@T("تعليقك (اختياري)", "Comment (optional)")</label>
+        <textarea id="comment" name="comment" class="form-control" rows="3" maxlength="500" placeholder="@T("شاركنا رأيك…", "Tell us how it went…")"></textarea>
+    </div>
+
+    <div class="panel-foot">
+        <button type="submit" class="btn btn-primary w-100">@T("إرسال التقييم", "Send review")</button>
+    </div>
+</form>

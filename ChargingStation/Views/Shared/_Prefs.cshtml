@@ -1,0 +1,11 @@
+@* Two buttons: dark mode and language. Behavior lives in wwwroot/brand/app.js *@
+<div class="prefs">
+    <button type="button" class="btn btn-quiet btn-sm" data-theme-toggle aria-pressed="false"
+            aria-label="@T("الوضع الليلي", "Dark mode")" title="@T("الوضع الليلي", "Dark mode")">
+        <i class="bi bi-moon-stars" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="btn btn-quiet btn-sm" data-lang="@(IsEn ? "ar" : "en")" lang="@(IsEn ? "ar" : "en")"
+            aria-label="@(IsEn ? "العربية" : "English")" title="@(IsEn ? "العربية" : "English")">
+        @(IsEn ? "ع" : "EN")
+    </button>
+</div>

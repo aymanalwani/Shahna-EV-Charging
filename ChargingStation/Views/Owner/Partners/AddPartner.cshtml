@@ -1,0 +1,45 @@
+@{
+    ViewBag.Title = T("شريك جديد", "New partner");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("شريك ومكافأة جديدة", "New partner reward")</h1>
+        <p class="sub">@T("كود التحقق بينعمل تلقائياً، وبيظهر للعميل بس بعد ما يستبدل نقاطه.", "A verification code is generated and shown to the customer only after they redeem.")</p>
+    </div>
+</div>
+
+<div class="form-narrow">
+    <partial name="_ViewMsg" />
+    <form asp-controller="Owner" asp-action="AddPartner" method="post" class="panel">
+        <div class="panel-body">
+            <div class="mb-3">
+                <label class="form-label" for="PartnerName">@T("اسم الشريك", "Partner name")</label>
+                <input type="text" id="PartnerName" name="PartnerName" class="form-control" placeholder="@T("مثال: كافيه الأصيل", "e.g. Corner Café")" maxlength="100" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="RewardDescription">@T("وصف المكافأة", "Reward description")</label>
+                <textarea id="RewardDescription" name="RewardDescription" class="form-control" rows="3" maxlength="1000" placeholder="@T("مثال: مشروب مجاني", "e.g. A free drink")"></textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="PointsRequired">@T("النقاط المطلوبة", "Points required")</label>
+                <input type="number" id="PointsRequired" name="PointsRequired" class="form-control" placeholder="500" min="1" max="1000000" required />
+            </div>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="StartDate">@T("تاريخ البداية (اختياري)", "Start date (optional)")</label>
+                    <input type="date" id="StartDate" name="StartDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="ExpiredDate">@T("تاريخ الانتهاء (اختياري)", "End date (optional)")</label>
+                    <input type="date" id="ExpiredDate" name="ExpiredDate" class="form-control" min="@DateTime.Today.ToString("yyyy-MM-dd")" data-min-from="StartDate" />
+                </div>
+            </div>
+        </div>
+        <div class="panel-foot">
+            <a asp-controller="Owner" asp-action="Partners" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("إضافة الشريك", "Add partner")</button>
+        </div>
+    </form>
+</div>

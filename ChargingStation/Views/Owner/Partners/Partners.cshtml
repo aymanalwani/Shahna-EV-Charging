@@ -1,0 +1,67 @@
+@model IEnumerable<ChargingStation.Models.RewardPartner>
+@{
+    ViewBag.Title = T("شركاء المكافآت", "Reward partners");
+    Layout = "_ShellDesk";
+}
+
+<div class="page-head">
+    <div>
+        <h1>@T("شركاء المكافآت", "Reward partners")</h1>
+        <p class="sub">@T("العروض اللي بيستبدل فيها العملاء نقاطهم", "Rewards customers redeem points for")</p>
+    </div>
+    <div class="tools">
+        <a asp-controller="Owner" asp-action="AddPartner" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @T("شريك جديد", "New partner")</a>
+    </div>
+</div>
+
+<section class="panel">
+    @if (!Model.Any())
+    {
+        <div class="empty"><i class="bi bi-gift"></i>@T("ما في شركاء لسا", "No partners yet")</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@T("الشريك", "Partner")</th>
+                        <th class="text-end">@T("النقاط", "Points")</th>
+                        <th>@T("الكود", "Code")</th>
+                        <th>@T("الفترة", "Period")</th>
+                        <th>@T("الحالة", "Status")</th>
+                        <th><span class="visually-hidden">@T("حذف", "Delete")</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model)
+                    {
+                        var isExpired = p.ExpiredDate.HasValue && p.ExpiredDate.Value < DateTime.Today;
+                        var isNotStarted = p.StartDate.HasValue && p.StartDate.Value > DateTime.Today;
+                        <tr>
+                            <td>
+                                <div class="fw-semibold">@p.PartnerName</div>
+                                <div class="muted small">@p.RewardDescription</div>
+                            </td>
+                            <td class="num text-end fw-semibold">@p.PointsRequired</td>
+                            <td><code class="num">@p.PartnerCode</code></td>
+                            <td class="num muted small">@(p.StartDate?.ToString("yyyy/MM/dd") ?? "—") – @(p.ExpiredDate?.ToString("yyyy/MM/dd") ?? "—")</td>
+                            <td>
+                                @if (isExpired) { <span class="status status-off">@T("منتهي", "Expired")</span> }
+                                else if (isNotStarted) { <span class="status status-idle">@T("لسا ما بلّش", "Not started")</span> }
+                                else { <span class="status status-on">@T("نشط", "Active")</span> }
+                            </td>
+                            <td>
+                                <form asp-controller="Owner" asp-action="DeletePartner" method="post" class="row-actions"
+                                      data-confirm="@T($"حذف الشريك {p.PartnerName}؟", $"Delete partner {p.PartnerName}?")">
+                                    <input type="hidden" name="id" value="@p.RewardId" />
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" aria-label="@T("حذف", "Delete")"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

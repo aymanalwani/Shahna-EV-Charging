@@ -1,0 +1,22 @@
+@{
+    Layout = "_ShellDesk";
+    ViewBag.Title = T("محطة جديدة", "New station");
+}
+
+<div class="page-head">
+    <div><h1>@T("محطة جديدة", "New station")</h1></div>
+    <div class="tools">
+        <a asp-action="Stations" asp-controller="Owner" class="btn btn-quiet"><i class="bi bi-arrow-right flip"></i> @T("المحطات", "Stations")</a>
+    </div>
+</div>
+
+<partial name="_ViewMsg" />
+
+<form method="post" asp-action="AddStation" asp-controller="Owner" class="panel">
+    @Html.AntiForgeryToken()
+    <partial name="~/Views/Owner/Stations/_StationForm.cshtml" />
+    <div class="panel-foot">
+        <a asp-action="Stations" asp-controller="Owner" class="btn btn-quiet">@T("إلغاء", "Cancel")</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @T("حفظ", "Save")</button>
+    </div>
+</form>
