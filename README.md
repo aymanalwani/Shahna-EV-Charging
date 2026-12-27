@@ -27,6 +27,27 @@ Sign in with one of these demo accounts:
 
 Demo data, including any email you enter, is deleted from time to time. Only use an email that belongs to you.
 
+## Screenshots
+
+**Owner:** network overview and stations
+
+![Owner overview](docs/screenshots/owner-dashboard.png)
+![Owner stations](docs/screenshots/owner-stations.png)
+
+**Station admin:** dark mode and the English interface
+
+![Station admin overview in dark mode](docs/screenshots/admin-dashboard-dark.png)
+![Pricing in English](docs/screenshots/admin-pricing-en.png)
+
+**Staff and customer:** built for the phone
+
+<p>
+  <img src="docs/screenshots/staff-active-sessions.png" width="24%" alt="Staff: sessions charging now">
+  <img src="docs/screenshots/customer-home.png" width="24%" alt="Customer home">
+  <img src="docs/screenshots/customer-wallet.png" width="24%" alt="Customer points wallet">
+  <img src="docs/screenshots/customer-stations.png" width="24%" alt="Stations map">
+</p>
+
 ## What each role can do
 
 **Owner** (runs the whole network)
