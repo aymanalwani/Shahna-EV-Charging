@@ -136,6 +136,8 @@ CREATE TABLE ChargingSession (
     CONSTRAINT FK_ChargingSession_Customer FOREIGN KEY (CustomerId) REFERENCES Customer(CustomerId),
     CONSTRAINT FK_ChargingSession_Station FOREIGN KEY (StationId) REFERENCES Station(StationId)
 );
+-- One session in progress per car: closes the race when two staff start a session for the same plate at once
+CREATE UNIQUE NONCLUSTERED INDEX UQ_ChargingSession_InProgress ON ChargingSession(CustomerId) WHERE SessionStatus = 'InProgress';
 
 CREATE TABLE RewardPartner (
     RewardId          INT IDENTITY(1,1) PRIMARY KEY,

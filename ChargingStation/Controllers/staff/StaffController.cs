@@ -126,7 +126,16 @@ namespace ChargingStation.Controllers.staff
             };
 
             _context.ChargingSessions.Add(session);
-            _context.SaveChanges();
+            try
+            {
+                _context.SaveChanges();
+            }
+            catch (DbUpdateException)
+            {
+                // UQ_ChargingSession_InProgress: another request started a session for this car after the check above
+                ViewBag.Error = "يوجد جلسة شحن جارية لهذه السيارة بالفعل";
+                return View("~/Views/Staff/Sessions/StartSession.cshtml");
+            }
 
             TempData["Success"] = $"تم بدء جلسة الشحن للعميل {customer.Name} بنجاح";
             return RedirectToAction("ActiveSessions");
