@@ -20,7 +20,7 @@
 <section class="panel">
     <dl class="facts">
         <div><dt>@T("الطاقة المباعة", "Energy sold")</dt><dd><span class="num">@(ViewBag.TotalKwh != null ? ((decimal)ViewBag.TotalKwh).ToString("N2") : "0.00")</span> <span class="unit">kWh</span></dd></div>
-        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(ViewBag.TotalRevenue != null ? ((decimal)ViewBag.TotalRevenue).ToString("N2") : "0.00")</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(ViewBag.TotalRevenue != null ? ((decimal)ViewBag.TotalRevenue).ToString("N3") : "0.000")</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
         <div><dt>@T("جلسات مكتملة", "Completed sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
         <div><dt>@T("نقاط مستبدلة", "Points redeemed")</dt><dd class="num">@ViewBag.TotalPointsRedeemed</dd></div>
     </dl>

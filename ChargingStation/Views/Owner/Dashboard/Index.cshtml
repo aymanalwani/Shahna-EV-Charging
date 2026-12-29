@@ -18,7 +18,7 @@
         <div><dt>@T("المحطات", "Stations")</dt><dd class="num">@ViewBag.TotalStations</dd></div>
         <div><dt>@T("مدراء المحطات", "Station admins")</dt><dd class="num">@ViewBag.TotalAdmins</dd></div>
         <div><dt>@T("جلسات الشحن", "Charging sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
-        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@string.Format("{0:N2}", ViewBag.TotalRevenue ?? 0m)</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@string.Format("{0:N3}", ViewBag.TotalRevenue ?? 0m)</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
     </dl>
 </section>
 

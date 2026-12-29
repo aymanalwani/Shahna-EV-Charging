@@ -70,7 +70,7 @@ public partial class ChargingStationContext : DbContext
                 .HasColumnType("datetime");
             entity.Property(e => e.TotalPrice)
                 .HasDefaultValue(0m, "DF_ChargingSession_TotalPrice")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 3)");
 
             entity.HasOne(d => d.Customer).WithMany(p => p.ChargingSessions)
                 .HasForeignKey(d => d.CustomerId)

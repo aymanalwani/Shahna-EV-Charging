@@ -124,7 +124,7 @@ CREATE TABLE ChargingSession (
     StartTime      DATETIME NULL CONSTRAINT DF_ChargingSession_StartTime DEFAULT (GETDATE()),
     EndTime        DATETIME NULL,
     kWhConsumed    DECIMAL(10,2) NULL CONSTRAINT DF_ChargingSession_kWh DEFAULT (0),
-    TotalPrice     DECIMAL(10,2) NULL CONSTRAINT DF_ChargingSession_TotalPrice DEFAULT (0),
+    TotalPrice     DECIMAL(10,3) NULL CONSTRAINT DF_ChargingSession_TotalPrice DEFAULT (0),
     PointsEarned   INT NULL CONSTRAINT DF_ChargingSession_Points DEFAULT (0),
     SessionStatus  NVARCHAR(20) NULL CONSTRAINT DF_ChargingSession_Status DEFAULT ('InProgress')
                    CHECK (SessionStatus IN ('InProgress','Completed','Cancelled')),

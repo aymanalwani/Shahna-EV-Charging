@@ -24,7 +24,7 @@
     <dl class="facts">
         <div><dt>@T("الجلسات", "Sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
         <div><dt>@T("الطاقة", "Energy")</dt><dd><span class="num">@(((decimal)ViewBag.TotalKwh).ToString("0.00"))</span> <span class="unit">kWh</span></dd></div>
-        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(((decimal)ViewBag.TotalRevenue).ToString("0.00"))</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(((decimal)ViewBag.TotalRevenue).ToString("0.000"))</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
         <div><dt>@T("نقاط مكتسبة", "Points earned")</dt><dd class="num">@ViewBag.TotalPoints</dd></div>
     </dl>
 </section>
@@ -57,7 +57,7 @@
                             <td>@session.Customer?.Name</td>
                             <td class="num">@session.StartTime?.ToString("HH:mm") – @session.EndTime?.ToString("HH:mm")</td>
                             <td class="num text-end">@session.KWhConsumed?.ToString("0.00")</td>
-                            <td class="num text-end">@session.TotalPrice?.ToString("0.00")</td>
+                            <td class="num text-end">@session.TotalPrice?.ToString("0.000")</td>
                             <td class="num text-end text-success">+@session.PointsEarned</td>
                             <td>
                                 @if (!string.IsNullOrEmpty(session.MeterPhotoPath))
