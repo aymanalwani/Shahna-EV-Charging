@@ -1,5 +1,6 @@
 ﻿using ChargingStation.Helpers;
 using ChargingStation.Models;
+using ChargingStation.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -331,53 +332,12 @@ namespace ChargingStation.Controllers.staff
                 .Where(h => h.StationId == session.StationId && h.IsActive == true)
                 .ToList();
 
-            // Cut points: start, end, and every pricing-period and happy-hour boundary inside the session (day by day)
-            var boundaries = slots.SelectMany(s => new[] { s.StartTime, s.EndTime })
-                .Concat(happyHours.SelectMany(h => new[] { h.StartTime, h.EndTime }))
-                .Distinct()
-                .ToList();
-            var cuts = new List<DateTime> { startTime, endTime };
-            for (var d = startTime.Date; d <= endTime.Date; d = d.AddDays(1))
-                foreach (var t in boundaries)
-                {
-                    var c = d + t.ToTimeSpan();
-                    if (c > startTime && c < endTime) cuts.Add(c);
-                }
-            cuts.Sort();
-
-            // Energy is split by time; each part is priced at the period active then
-            double totalSeconds = (endTime - startTime).TotalSeconds;
-            decimal totalPrice = 0;
-            decimal weightedPrice = 0; // Sum of (part price x happy-hour multiplier at that time)
-            for (int i = 0; i < cuts.Count - 1; i++)
-            {
-                var mid = cuts[i] + (cuts[i + 1] - cuts[i]) / 2;
-                var midDate = DateOnly.FromDateTime(mid);
-                var midTime = TimeOnly.FromDateTime(mid);
-                var slot = slots
-                    .Where(p => p.EffectiveDate <= midDate && TimeRange.Contains(p.StartTime, p.EndTime, midTime))
-                    .OrderByDescending(p => p.EffectiveDate)
-                    .FirstOrDefault();
-                decimal price = slot?.PricePerKwh ?? session.Station!.KWhPrice;
-                decimal share = totalSeconds > 0
-                    ? (decimal)((cuts[i + 1] - cuts[i]).TotalSeconds / totalSeconds)
-                    : 1m;
-                decimal segmentPrice = kWhConsumed.Value * share * price;
-                totalPrice += segmentPrice;
-
-                string midDow = mid.DayOfWeek.ToString();
-                var happyHour = happyHours.FirstOrDefault(h => TimeRange.Contains(h.StartTime, h.EndTime, midTime)
-                                                            && (h.DayOfWeek == null || h.DayOfWeek == midDow));
-                weightedPrice += segmentPrice * (happyHour?.PointsMultiplier ?? 1m);
-            }
-
-            totalPrice = Math.Round(totalPrice, 3);
+            var pricing = SessionPricing.Calculate(startTime, endTime, kWhConsumed.Value, slots, happyHours, session.Station!.KWhPrice);
+            decimal totalPrice = pricing.TotalPrice;
 
             // ===== Points =====
             int pointsPerDinar = _context.SystemSettings.Select(s => s.PointsPerDinar).FirstOrDefault();
             if (pointsPerDinar == 0) pointsPerDinar = 0;
-            // Each part earns points with the happy-hour multiplier active then
-            int basePoints = (int)(weightedPrice * pointsPerDinar);
 
             var loyalty = _context.LoyaltyPrograms
                 .FirstOrDefault(l => l.CustomerId == session.CustomerId);
@@ -386,8 +346,7 @@ namespace ChargingStation.Controllers.staff
             var tierConfig = _context.TierConfigs
                 .FirstOrDefault(t => t.TierName == currentTier);
 
-            int bonusPoints = tierConfig?.BonusPoints ?? 0;
-            int totalPoints = basePoints + bonusPoints;
+            int totalPoints = SessionPricing.Points(pricing.WeightedPrice, pointsPerDinar, tierConfig?.BonusPoints ?? 0);
 
             // ===== Update session =====
             session.EndTime = endTime;

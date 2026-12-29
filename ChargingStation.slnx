@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="ChargingStation/ChargingStation.csproj" />
+  <Project Path="ChargingStation.Tests/ChargingStation.Tests.csproj" />
 </Solution>
