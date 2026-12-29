@@ -123,26 +123,30 @@ namespace ChargingStation.Controllers.StationAdmin
                 return View("Reports/Reports");
             }
 
-            var query = _context.ChargingSessions
-                .Where(s => s.StationId == station.StationId && s.SessionStatus == "Completed");
+            var periodStart = period == "daily" ? DateTime.Today : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+            var periodEnd = period == "daily" ? periodStart.AddDays(1) : periodStart.AddMonths(1);
 
-            if (period == "daily")
-                query = query.Where(s => s.StartTime.HasValue && s.StartTime.Value.Date == DateTime.Today);
-            else
-                query = query.Where(s => s.StartTime.HasValue &&
-                    s.StartTime.Value.Month == DateTime.Now.Month &&
-                    s.StartTime.Value.Year == DateTime.Now.Year);
-
-            var sessions = query.ToList();
+            // A plain date range (not .Date/.Month) lets SQL Server use IX_ChargingSession_Station_StartTime,
+            // and the totals are computed in one SQL query instead of loading every session into memory
+            var totals = _context.ChargingSessions
+                .Where(s => s.StationId == station.StationId && s.SessionStatus == "Completed"
+                         && s.StartTime >= periodStart && s.StartTime < periodEnd)
+                .GroupBy(s => 1)
+                .Select(g => new
+                {
+                    Kwh = g.Sum(s => s.KWhConsumed) ?? 0,
+                    Revenue = g.Sum(s => s.TotalPrice) ?? 0,
+                    Count = g.Count()
+                })
+                .FirstOrDefault();
 
             ViewBag.Period = period;
-            ViewBag.TotalKwh = sessions.Sum(s => s.KWhConsumed);
-            ViewBag.TotalRevenue = sessions.Sum(s => s.TotalPrice);
-            ViewBag.TotalSessions = sessions.Count;
+            ViewBag.TotalKwh = totals?.Kwh ?? 0m;
+            ViewBag.TotalRevenue = totals?.Revenue ?? 0m;
+            ViewBag.TotalSessions = totals?.Count ?? 0;
 
             // Points spent on coupons in this period by customers of this station
             // (rewards are network-wide, so count customers who charged here)
-            var periodStart = period == "daily" ? DateTime.Today : new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
             var stationCustomerIds = _context.ChargingSessions
                 .Where(s => s.StationId == station.StationId)
                 .Select(s => s.CustomerId)

@@ -138,6 +138,8 @@ CREATE TABLE ChargingSession (
 );
 -- One session in progress per car: closes the race when two staff start a session for the same plate at once
 CREATE UNIQUE NONCLUSTERED INDEX UQ_ChargingSession_InProgress ON ChargingSession(CustomerId) WHERE SessionStatus = 'InProgress';
+-- Station reports and dashboards filter by station and start time
+CREATE NONCLUSTERED INDEX IX_ChargingSession_Station_StartTime ON ChargingSession(StationId, StartTime) INCLUDE (SessionStatus, kWhConsumed, TotalPrice);
 
 CREATE TABLE RewardPartner (
     RewardId          INT IDENTITY(1,1) PRIMARY KEY,

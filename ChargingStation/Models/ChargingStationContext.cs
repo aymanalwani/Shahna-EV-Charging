@@ -59,6 +59,8 @@ public partial class ChargingStationContext : DbContext
                 .IsUnique()
                 .HasFilter("([SessionStatus]='InProgress')");
 
+            entity.HasIndex(e => new { e.StationId, e.StartTime }, "IX_ChargingSession_Station_StartTime");
+
             entity.Property(e => e.EndTime).HasColumnType("datetime");
             entity.Property(e => e.KWhConsumed)
                 .HasDefaultValue(0m, "DF_ChargingSession_kWh")
