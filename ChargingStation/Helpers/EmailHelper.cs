@@ -16,10 +16,15 @@ namespace ChargingStation.Helpers
 
         public void SendEmail(string targetEmail, string subject, string title, string messageBody, string code = "")
         {
-            var smtpHost = _config["EmailSettings:SmtpHost"];
-            var smtpPort = int.Parse(_config["EmailSettings:SmtpPort"]);
-            var senderEmail = _config["EmailSettings:SenderEmail"];
-            var senderPassword = _config["EmailSettings:SenderPassword"];
+            // A missing setting (e.g. the password not set on the server) fails here with a clear message
+            string Setting(string key) => _config[$"EmailSettings:{key}"] is { Length: > 0 } value
+                ? value
+                : throw new InvalidOperationException($"EmailSettings:{key} is missing");
+
+            var smtpHost = Setting("SmtpHost");
+            var smtpPort = int.Parse(Setting("SmtpPort"));
+            var senderEmail = Setting("SenderEmail");
+            var senderPassword = Setting("SenderPassword");
             var senderName = _config["EmailSettings:SenderName"];
 
             var message = new MimeMessage();
