@@ -1,5 +1,7 @@
 # Shahna (شحنة): EV Charging Station Management
 
+[![Build and test](https://github.com/aymanalwani/Shahna-EV-Charging/actions/workflows/build.yml/badge.svg)](https://github.com/aymanalwani/Shahna-EV-Charging/actions/workflows/build.yml)
+
 A web system for running a network of electric-vehicle charging stations. It covers the station owner, the station managers, the staff at the charger and the drivers, all in one ASP.NET Core MVC app.
 
 The interface is Arabic first (RTL), with an English switch and a dark mode.
@@ -98,9 +100,11 @@ Demo data, including any email you enter, is deleted from time to time. Only use
 ChargingStation/
 ├── Controllers/   one controller per role, plus Account (sign-in, codes, passwords)
 ├── Models/        EF Core entities and the DbContext
+├── Services/      session pricing and points (no database access, unit tested)
 ├── Helpers/       validation, password rules, session auth filter, language helper
 ├── Views/         Razor views per role, plus shared layouts
 └── wwwroot/brand/ design system (CSS tokens, scripts, fonts, icons)
+ChargingStation.Tests/     xUnit tests for pricing and points
 Database/
 └── ChargingStation.sql   full schema and starter data
 ```
