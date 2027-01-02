@@ -3,17 +3,7 @@
     ViewData["Title"] = T("المحطات", "Stations");
     Layout = "_ShellThumb";
 
-    // Coordinates are stored as "lat,lng" text
-    static (double Lat, double Lng) Coords(string? text)
-    {
-        var parts = (text ?? "").Split(',');
-        if (parts.Length == 2
-            && double.TryParse(parts[0], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lat)
-            && double.TryParse(parts[1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var lng))
-            return (lat, lng);
-        return (0, 0);
-    }
-    var pins = Model.Select(s => new { s.StationName, c = Coords(s.LocationCoordinates) })
+    var pins = Model.Select(s => new { s.StationName, c = Geo.Coords(s.LocationCoordinates) })
                     .Where(p => p.c.Lat != 0)
                     .Select(p => new { p.StationName, lat = p.c.Lat, lng = p.c.Lng });
 }

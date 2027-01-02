@@ -244,7 +244,14 @@ a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .auth-card h1 { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
 .auth-card .lead { color: var(--muted); font-size: 15px; margin-bottom: 32px; }
 .auth-foot { color: var(--muted); font-size: 13px; margin: 0; }
-.auth-scene { display: none; background: var(--screen); color: var(--screen-ink); padding: 40px; align-items: center; justify-content: center; }
+.auth-scene { display: none; position: relative; background: var(--screen); overflow: hidden; }
+.auth-map { position: absolute; inset: 0; background: var(--screen); }
+.auth-map .map-pin { color: var(--screen-glow); }
+.auth-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) grayscale(.7) brightness(.75) contrast(.95); }
+.auth-map .leaflet-control-attribution { background: rgba(13, 16, 17, .7); color: var(--screen-muted); font-size: 11px; }
+.auth-map .leaflet-control-attribution a { color: var(--screen-muted); }
+.leaflet-tooltip.map-label { background: var(--screen); color: var(--screen-ink); border: 1px solid var(--screen-line); border-radius: 6px; box-shadow: none; padding: 2px 8px; font-family: var(--font); font-size: 13px; }
+.leaflet-tooltip.map-label::before { display: none; }
 @media (min-width: 992px) { .auth-scene { display: flex; } }
 
 /* ===== The charger screen: the one rich moment (auth scene and the customer's live session) ===== */
@@ -261,10 +268,6 @@ a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .charger-grid dt { font-size: 12px; font-weight: 400; color: var(--screen-muted); margin-bottom: 4px; }
 .charger-grid dd { margin: 0; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .charger-grid .plate { font-size: 14px; }
-.charger-scene { max-width: 520px; width: 100%; }
-.charger-scene .charger { padding: 32px; }
-.charger-scene .charger-read { font-size: 80px; }
-.charger-scene .charger-caption { margin-top: 20px; color: var(--screen-muted); font-size: 14px; max-width: 420px; }
 
 /* ===== Signature: the Jordanian plate. Every plate number is drawn as a real plate ===== */
 .plate { display: inline-flex; align-items: stretch; vertical-align: middle; background: #FBFBF8; color: #111; border: 1.5px solid #1A1A1A; border-radius: 4px; font-weight: 600; line-height: 1.5; padding: 0 .45em 0 0; overflow: hidden; letter-spacing: .02em; white-space: nowrap; }

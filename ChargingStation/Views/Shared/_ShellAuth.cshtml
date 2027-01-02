@@ -1,8 +1,18 @@
+@inject ChargingStation.Models.ChargingStationContext Db
+@{
+    // Only names and coordinates of active stations reach this public page
+    var authPins = Db.Stations.Where(st => st.IsActive).Select(st => new { st.StationName, st.LocationCoordinates }).ToList()
+        .Select(st => new { name = st.StationName, c = Geo.Coords(st.LocationCoordinates) })
+        .Where(p => p.c.Lat != 0)
+        .Select(p => new { p.name, lat = p.c.Lat, lng = p.c.Lng })
+        .ToList();
+}
 <!doctype html>
 <html lang="@(IsEn ? "en" : "ar")" dir="@(IsEn ? "ltr" : "rtl")">
 <head>
     <partial name="_Head" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
     <main class="auth">
@@ -18,28 +28,32 @@
             <p class="auth-foot">@T("إدارة شبكة محطات شحن السيارات الكهربائية", "Running a network of EV charging stations")</p>
         </div>
 
-        @* The product itself: what the staff and the driver see while a car charges (sample data) *@
+        @* The real network: every active station on a night map of Jordan *@
         <aside class="auth-scene" aria-hidden="true">
-            <div class="charger-scene">
-                <div class="charger">
-                    <div class="charger-top">
-                        <span class="status status-live">@T("جلسة شحن جارية", "Charging in progress")</span>
-                        <span>JoPetrol · CCS2</span>
-                    </div>
-                    <div class="charger-read">00:42:18</div>
-                    <div class="charger-label">@T("مدة الجلسة", "Session time")</div>
-                    <div class="charger-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
-                    <dl class="charger-grid">
-                        <div><dt>@T("اللوحة", "Plate")</dt><dd><span class="plate">33-12345</span></dd></div>
-                        <div><dt>@T("سعر الكيلوواط", "Price per kWh")</dt><dd class="num">0.220 <span class="unit">@T("دينار", "JOD")</span></dd></div>
-                        <div><dt>@T("نقاط مضاعفة", "Points")</dt><dd class="num">×2</dd></div>
-                    </dl>
-                </div>
-                <p class="charger-caption">@T("الموظف يبدأ الجلسة برقم اللوحة، والسعر والنقاط تنحسب لحالها لما تخلص.", "Staff start a session by plate number. Price and points are worked out when it ends.")</p>
-            </div>
+            <div id="authMap" class="auth-map"></div>
         </aside>
     </main>
     <partial name="_Scripts" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function () {
+            var el = document.getElementById('authMap');
+            if (!el || !window.L || getComputedStyle(el.parentNode).display === 'none') return; // hidden on phones
+            // A still picture: no dragging or zoom, the stations are the content
+            var map = L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, attributionControl: true });
+            // OpenStreetMap darkened with CSS (.auth-map) to match the night scene
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+            var pin = L.divIcon({ html: '<svg class="map-pin" viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M24 2.5C14.06 2.5 6 10.3 6 19.92 6 32.6 24 45.5 24 45.5S42 32.6 42 19.92C42 10.3 33.94 2.5 24 2.5ZM27.2 8.6 15.4 23.3h7.3l-3 12.1L32.6 20h-7.4l2-11.4Z"/></svg>', className: '', iconSize: [28, 28], iconAnchor: [14, 28] });
+            var stations = @Json.Serialize(authPins);
+            stations.forEach(function (s) {
+                L.marker([s.lat, s.lng], { icon: pin, interactive: false }).addTo(map)
+                 .bindTooltip(Object.assign(document.createElement('span'), { textContent: s.name }), { permanent: true, direction: 'top', offset: [0, -28], className: 'map-label' });
+            });
+            if (stations.length > 1) map.fitBounds(stations.map(function (s) { return [s.lat, s.lng]; }), { padding: [120, 120], maxZoom: 12 });
+            else if (stations.length === 1) map.setView([stations[0].lat, stations[0].lng], 12); // close enough that no labels from across the border show
+            else map.setView([31.2, 36.3], 7); // Jordan
+        })();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
