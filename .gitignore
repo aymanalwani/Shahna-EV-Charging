@@ -13,3 +13,6 @@ Database/test-accounts.local.txt
 .env
 appsettings.Production.json
 _design_backup/
+
+# Local Visual Studio publish profiles (paths on this machine)
+**/Properties/PublishProfiles/
