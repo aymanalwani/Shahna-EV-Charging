@@ -41,7 +41,7 @@
                 <li>
                     <a asp-action="SessionDetails" asp-route-id="@session.SessionId" class="stretch-row">
                         <div>
-                            <div class="plate fs-5 fw-bold">@session.Customer?.PlateNumber</div>
+                            <div class="mb-1"><span class="plate fs-5">@session.Customer?.PlateNumber</span></div>
                             <div class="muted small">@session.Customer?.Name · @T("من", "since") <span class="num">@session.StartTime?.ToString("HH:mm")</span></div>
                         </div>
                         <div class="text-end">

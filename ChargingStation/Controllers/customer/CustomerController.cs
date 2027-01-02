@@ -81,6 +81,7 @@ namespace ChargingStation.Controllers.customer
             // If the customer's car is charging now, it's the first thing on the page
             ViewBag.ActiveSession = _context.ChargingSessions
                 .Include(s => s.Station)
+                .Include(s => s.Customer)
                 .FirstOrDefault(s => s.CustomerId == customerId && s.SessionStatus == "InProgress");
 
             return View("Dashboard/Index");

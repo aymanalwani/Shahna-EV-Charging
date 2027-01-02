@@ -1,0 +1,53 @@
+@model List<ChargingStation.Helpers.DailyTotal>
+@* Revenue per day for the last 30 days: one series, neutral bars, today in the accent.
+   Time runs with the reading direction (right to left in Arabic). *@
+@{
+    var days = Model ?? new List<ChargingStation.Helpers.DailyTotal>();
+    decimal max = days.Count > 0 ? days.Max(d => d.Revenue) : 0;
+    // A round top for the scale: 1, 2 or 5 times a power of ten
+    decimal top = 1;
+    if (max > 0)
+    {
+        var pow = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)max)));
+        top = new[] { 1m, 2m, 5m, 10m }.Select(m => m * pow).First(v => v >= max);
+    }
+    const double W = 720, H = 180, Axis = 44, Pad = 8, BottomLabels = 24;
+    double plotW = W - Axis, plotH = H - BottomLabels - Pad;
+    int n = Math.Max(days.Count, 1);
+    double slot = plotW / n, barW = Math.Max(slot - 4, 2);
+    bool rtl = !IsEn;
+    double X(int i) => rtl ? (plotW - (i + 1) * slot) + 2 : Axis + i * slot + 2;
+    double Y(decimal v) => Pad + plotH - (double)(v / top) * plotH;
+    double labelX = rtl ? W - 4 : 0;
+    string anchor = rtl ? "end" : "start";
+    var inv = System.Globalization.CultureInfo.InvariantCulture;
+    string F(double v) => v.ToString("0.#", inv);
+    decimal total = days.Sum(d => d.Revenue);
+}
+<div class="chart-head mb-3">
+    <div>
+        <div class="muted small">@T("الإيرادات آخر 30 يوم", "Revenue, last 30 days")</div>
+        <div class="total"><span class="num">@total.ToString("N3")</span> <span class="unit">@T("دينار", "JOD")</span></div>
+    </div>
+    <div class="muted small"><span class="num">@days.Sum(d => d.Sessions)</span> @T("جلسة", "sessions")</div>
+</div>
+<svg class="chart" direction="ltr" viewBox="0 0 @F(W) @F(H)" role="img" aria-label="@T("الإيرادات اليومية", "Daily revenue")">
+    @foreach (var v in new[] { 0m, top / 2, top })
+    {
+        var y = Y(v);
+        <line class="grid" x1="@F(rtl ? 0 : Axis)" x2="@F(rtl ? plotW : W)" y1="@F(y)" y2="@F(y)" />
+        @Html.Raw($"<text class=\"axis\" x=\"{F(labelX)}\" y=\"{F(y + 4)}\" text-anchor=\"{anchor}\">{v.ToString("0.##", inv)}</text>")
+    }
+    @for (int i = 0; i < days.Count; i++)
+    {
+        var d = days[i];
+        var h = Math.Max(Y(0) - Y(d.Revenue), d.Revenue > 0 ? 2 : 0);
+        <rect class="bar @(i == days.Count - 1 ? "today" : "")" x="@F(X(i))" y="@F(Y(0) - h)" width="@F(barW)" height="@F(h)" rx="2">
+            <title>@d.Day.ToString("dd/MM", inv): @d.Revenue.ToString("N3") @T("دينار", "JOD") · @d.Sessions @T("جلسة", "sessions")</title>
+        </rect>
+        @if (i == 0 || i == days.Count / 2 || i == days.Count - 1)
+        {
+            @Html.Raw($"<text class=\"axis\" x=\"{F(X(i) + barW / 2)}\" y=\"{F(H - 6)}\" text-anchor=\"middle\">{System.Net.WebUtility.HtmlEncode(i == days.Count - 1 ? T("اليوم", "Today") : d.Day.ToString("dd/MM", inv))}</text>")
+        }
+    }
+</svg>

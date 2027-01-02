@@ -11,25 +11,32 @@
 
 <div class="page-head">
     <div>
-        <h1>@T("أهلاً", "Hi") @ViewBag.CurrentUserName</h1>
+        <h1>@T("الرئيسية", "Home")</h1>
+        <p class="sub">@ViewBag.CurrentUserName</p>
     </div>
 </div>
 
-@* Charging in progress comes first *@
+@* Charging in progress comes first, drawn like the charger's own screen *@
 @if (active != null)
 {
-    <section class="panel mb-3">
-        <div class="panel-body">
-            <span class="status status-on">@T("سيارتك عم تشحن", "Your car is charging")</span>
-            <div class="fs-5 fw-semibold mt-1">@(active.Station?.StationName ?? "—")</div>
-            <div class="muted small">@T("بلّشت الساعة", "Started at") <span class="num">@active.StartTime?.ToString("HH:mm")</span></div>
+    <section class="charger mb-3" aria-label="@T("جلسة الشحن الجارية", "Charging in progress")">
+        <div class="charger-top">
+            <span class="status status-live">@T("سيارتك عم تشحن", "Your car is charging")</span>
+            <span>@(active.Station?.StationName ?? "—")</span>
         </div>
+        <div class="charger-read" data-elapsed="@active.StartTime?.ToString("o")">--:--:--</div>
+        <div class="charger-label">@T("مدة الجلسة", "Session time")</div>
+        <dl class="charger-grid mt-3">
+            <div><dt>@T("بدأت", "Started")</dt><dd class="num">@active.StartTime?.ToString("HH:mm")</dd></div>
+            <div><dt>@T("اللوحة", "Plate")</dt><dd><span class="plate">@active.Customer?.PlateNumber</span></dd></div>
+            <div><dt>@T("الدفع", "Payment")</dt><dd>@T("عند الإنهاء", "When it ends")</dd></div>
+        </dl>
     </section>
 }
 else
 {
-    <a asp-action="Stations" class="panel panel-body d-flex align-items-center justify-content-between gap-3 mb-3 text-decoration-none text-reset">
-        <span><i class="bi bi-geo-alt text-success"></i> @T("شوف المحطات القريبة على الخريطة", "See nearby stations on the map")</span>
+    <a asp-action="Stations" class="panel d-flex align-items-center justify-content-between gap-3 mb-3 text-decoration-none text-reset stretch-row">
+        <span class="d-flex align-items-center gap-2"><i class="bi bi-geo-alt muted"></i> @T("المحطات القريبة على الخريطة", "Nearby stations on the map")</span>
         <i class="bi bi-chevron-left flip muted"></i>
     </a>
 }

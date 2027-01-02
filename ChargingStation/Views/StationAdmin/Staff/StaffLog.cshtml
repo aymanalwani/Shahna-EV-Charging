@@ -53,7 +53,7 @@
                     @foreach (var session in Model)
                     {
                         <tr>
-                            <td class="plate fw-semibold">@session.Customer?.PlateNumber</td>
+                            <td><span class="plate">@session.Customer?.PlateNumber</span></td>
                             <td>@session.Customer?.Name</td>
                             <td class="num">@session.StartTime?.ToString("HH:mm") – @session.EndTime?.ToString("HH:mm")</td>
                             <td class="num text-end">@session.KWhConsumed?.ToString("0.00")</td>

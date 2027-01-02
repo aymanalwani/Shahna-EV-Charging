@@ -6,17 +6,38 @@
 </head>
 <body>
     <main class="auth">
-        <div class="auth-card">
-            <div class="d-flex align-items-center justify-content-between mb-4">
+        <div class="auth-form">
+            <div class="auth-top">
                 <partial name="_Brand" />
                 <partial name="_Prefs" />
             </div>
-            <div class="panel panel-body p-4">
+            <div class="auth-card">
                 <partial name="_Flash" />
                 @RenderBody()
             </div>
-            <p class="auth-foot">@T("نظام إدارة محطات شحن السيارات الكهربائية", "EV charging station management system")</p>
+            <p class="auth-foot">@T("إدارة شبكة محطات شحن السيارات الكهربائية", "Running a network of EV charging stations")</p>
         </div>
+
+        @* The product itself: what the staff and the driver see while a car charges (sample data) *@
+        <aside class="auth-scene" aria-hidden="true">
+            <div class="charger-scene">
+                <div class="charger">
+                    <div class="charger-top">
+                        <span class="status status-live">@T("جلسة شحن جارية", "Charging in progress")</span>
+                        <span>JoPetrol · CCS2</span>
+                    </div>
+                    <div class="charger-read">00:42:18</div>
+                    <div class="charger-label">@T("مدة الجلسة", "Session time")</div>
+                    <div class="charger-bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+                    <dl class="charger-grid">
+                        <div><dt>@T("اللوحة", "Plate")</dt><dd><span class="plate">33-12345</span></dd></div>
+                        <div><dt>@T("سعر الكيلوواط", "Price per kWh")</dt><dd class="num">0.220 <span class="unit">@T("دينار", "JOD")</span></dd></div>
+                        <div><dt>@T("نقاط مضاعفة", "Points")</dt><dd class="num">×2</dd></div>
+                    </dl>
+                </div>
+                <p class="charger-caption">@T("الموظف يبدأ الجلسة برقم اللوحة، والسعر والنقاط تنحسب لحالها لما تخلص.", "Staff start a session by plate number. Price and points are worked out when it ends.")</p>
+            </div>
+        </aside>
     </main>
     <partial name="_Scripts" />
     @await RenderSectionAsync("Scripts", required: false)

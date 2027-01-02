@@ -21,30 +21,36 @@
     </div>
 }
 
-<section class="panel mb-3">
-    <dl class="facts">
-        <div><dt>@T("جلسات مكتملة", "Completed sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
-        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(ViewBag.TotalRevenue != null ? ((decimal)ViewBag.TotalRevenue).ToString("N3") : "0.000")</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
-        <div><dt>@T("الموظفين", "Staff")</dt><dd class="num">@ViewBag.TotalStaff</dd></div>
-        <div><dt>@T("التقييمات", "Reviews")</dt><dd class="num">@ViewBag.TotalReviews</dd></div>
-    </dl>
-</section>
+<dl class="figures">
+    <div class="figure lead"><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@(ViewBag.TotalRevenue != null ? ((decimal)ViewBag.TotalRevenue).ToString("N3") : "0.000")</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+    <div class="figure"><dt>@T("جلسات مكتملة", "Completed sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
+    <div class="figure"><dt>@T("الموظفين", "Staff")</dt><dd class="num">@ViewBag.TotalStaff</dd></div>
+    <div class="figure"><dt>@T("التقييمات", "Reviews")</dt><dd class="num">@ViewBag.TotalReviews</dd></div>
+</dl>
 
-<div class="row g-3">
-    @foreach (var (action, icon, ar, en, subAr, subEn) in new[] {
-        ("Pricing", "bi-clock-history", "جدول التسعير", "Pricing", "أسعار الكيلوواط حسب الوقت", "kWh prices by time of day"),
-        ("Offers", "bi-stars", "عروض النقاط", "Points offers", "ساعات بنقاط مضاعفة", "Hours with multiplied points"),
-        ("Staff", "bi-people", "الطاقم", "Staff", "الموظفين وسجلّهم اليومي", "Staff and their daily logs") })
-    {
-        <div class="col-md-4">
-            <a asp-action="@action" class="panel panel-body d-flex align-items-center gap-3 h-100 text-decoration-none text-reset tile">
-                <i class="bi @icon fs-4 text-success"></i>
-                <span class="flex-grow-1">
-                    <strong class="d-block">@T(ar, en)</strong>
-                    <span class="muted small">@T(subAr, subEn)</span>
-                </span>
-                <i class="bi bi-chevron-left flip muted"></i>
-            </a>
-        </div>
-    }
-</div>
+@if (ViewBag.Daily != null)
+{
+    <section class="panel panel-body mb-3">
+        <partial name="_DailyChart" model="ViewBag.Daily as List<ChargingStation.Helpers.DailyTotal>" />
+    </section>
+}
+
+<nav class="panel" aria-label="@T("إدارة المحطة", "Station settings")">
+    <ul class="list-rows">
+        @foreach (var (action, icon, ar, en, subAr, subEn) in new[] {
+            ("Pricing", "bi-clock-history", "جدول التسعير", "Pricing", "أسعار الكيلوواط حسب الوقت", "kWh prices by time of day"),
+            ("Offers", "bi-stars", "عروض النقاط", "Points offers", "ساعات بنقاط مضاعفة", "Hours with multiplied points"),
+            ("Staff", "bi-people", "الطاقم", "Staff", "الموظفين وسجلّهم اليومي", "Staff and their daily logs") })
+        {
+            <li>
+                <a asp-action="@action" class="stretch-row">
+                    <span class="d-flex align-items-center gap-3">
+                        <i class="bi @icon muted"></i>
+                        <span><span class="d-block">@T(ar, en)</span><span class="muted small">@T(subAr, subEn)</span></span>
+                    </span>
+                    <i class="bi bi-chevron-left flip muted"></i>
+                </a>
+            </li>
+        }
+    </ul>
+</nav>

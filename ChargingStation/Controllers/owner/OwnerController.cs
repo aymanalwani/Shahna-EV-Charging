@@ -36,6 +36,8 @@ namespace ChargingStation.Controllers
                 .Take(5)
                 .ToList();
 
+            ViewBag.Daily = DailyTotals.Last(_context.ChargingSessions, DateTime.Today);
+
             return View("Dashboard/Index");
         }
 

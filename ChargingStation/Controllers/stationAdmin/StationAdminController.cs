@@ -39,6 +39,7 @@ namespace ChargingStation.Controllers.StationAdmin
                 .Sum(s => s.TotalPrice);
             ViewBag.TotalStaff = _context.Staff.Count(s => s.AdminId == adminId && s.IsActive);
             ViewBag.TotalReviews = _context.Reviews.Count(r => r.StationId == station.StationId);
+            ViewBag.Daily = DailyTotals.Last(_context.ChargingSessions.Where(s => s.StationId == station.StationId), DateTime.Today);
 
             return View("Dashboard/Index");
         }

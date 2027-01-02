@@ -1,6 +1,8 @@
 @{
     Layout = "_ShellDesk";
     ViewBag.Title = T("نظرة عامة", "Overview");
+    var top = ((System.Collections.IEnumerable?)ViewBag.TopStations)?.Cast<dynamic>().ToList() ?? new List<dynamic>();
+    int maxCount = top.Count > 0 ? top.Max(s => (int)s.SessionCount) : 0;
 }
 
 <div class="page-head">
@@ -13,37 +15,43 @@
     </div>
 </div>
 
-<section class="panel mb-3">
-    <dl class="facts">
-        <div><dt>@T("المحطات", "Stations")</dt><dd class="num">@ViewBag.TotalStations</dd></div>
-        <div><dt>@T("مدراء المحطات", "Station admins")</dt><dd class="num">@ViewBag.TotalAdmins</dd></div>
-        <div><dt>@T("جلسات الشحن", "Charging sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
-        <div><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@string.Format("{0:N3}", ViewBag.TotalRevenue ?? 0m)</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
-    </dl>
-</section>
+<dl class="figures">
+    <div class="figure lead"><dt>@T("الإيرادات", "Revenue")</dt><dd><span class="num">@string.Format("{0:N3}", ViewBag.TotalRevenue ?? 0m)</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
+    <div class="figure"><dt>@T("جلسات الشحن", "Charging sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
+    <div class="figure"><dt>@T("المحطات", "Stations")</dt><dd class="num">@ViewBag.TotalStations</dd></div>
+    <div class="figure"><dt>@T("مدراء المحطات", "Station admins")</dt><dd class="num">@ViewBag.TotalAdmins</dd></div>
+</dl>
 
-<section class="panel">
-    <div class="panel-head">
-        <h2>@T("أكثر المحطات استخداماً", "Busiest stations")</h2>
-        <a asp-action="Stations" class="small">@T("كل المحطات", "All stations")</a>
+<div class="row g-3">
+    <div class="col-xl-8">
+        <section class="panel panel-body h-100">
+            <partial name="_DailyChart" model="ViewBag.Daily as List<ChargingStation.Helpers.DailyTotal>" />
+        </section>
     </div>
-    @if (ViewBag.TopStations != null && ((System.Collections.IEnumerable)ViewBag.TopStations).Cast<object>().Any())
-    {
-        <table class="table">
-            <thead><tr><th>@T("المحطة", "Station")</th><th class="text-end">@T("الجلسات", "Sessions")</th></tr></thead>
-            <tbody>
-                @foreach (var station in ViewBag.TopStations)
-                {
-                    <tr>
-                        <td><i class="bi bi-geo-alt muted"></i> @station.StationName</td>
-                        <td class="text-end num">@station.SessionCount</td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-    }
-    else
-    {
-        <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات لسا. ابدأ بإضافة أول محطة.", "No stations yet. Start by adding one.")</div>
-    }
-</section>
+    <div class="col-xl-4">
+        <section class="panel h-100">
+            <div class="panel-head">
+                <h2>@T("أكثر المحطات استخداماً", "Busiest stations")</h2>
+                <a asp-action="Stations" class="small">@T("كل المحطات", "All stations")</a>
+            </div>
+            @if (top.Any())
+            {
+                <ul class="rank">
+                    @foreach (var station in top)
+                    {
+                        int count = station.SessionCount;
+                        <li>
+                            <span>@station.StationName</span>
+                            <span class="num muted">@count</span>
+                            <span class="bar-track"><span style="width:@(maxCount > 0 ? count * 100 / maxCount : 0)%"></span></span>
+                        </li>
+                    }
+                </ul>
+            }
+            else
+            {
+                <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات لسا. ابدأ بإضافة أول محطة", "No stations yet. Start by adding one")</div>
+            }
+        </section>
+    </div>
+</div>
