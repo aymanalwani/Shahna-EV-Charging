@@ -18,7 +18,8 @@
     --muted: #646C71;        /* Muted text, 5.3:1 on white */
     --line: rgba(18, 21, 23, .09);
     --line-strong: rgba(18, 21, 23, .17);
-    --surface: #F3F4F4;      /* Page */
+    --surface: #FFFFFF;      /* Page: white, sections split by hairlines instead of cards */
+    --side: #F4F5F4;         /* Sidebar and top bars */
     --panel: #FFFFFF;        /* Raised */
     --sunk: #ECEEEE;         /* Inputs on surface, table header, meter track */
     --charge: #0E7A55;       /* Brand + charging, 5.4:1 on white */
@@ -43,6 +44,12 @@
     --screen-ink: #E9EEEC;
     --screen-muted: #8E9894;
     --screen-glow: #48D597;
+    /* World: the station forecourt. Asphalt for the live session, receipt paper for finished ones */
+    --asphalt: #1B1E20;
+    --lane: #F2C94C;
+    --paper: #FBFAF5;
+    --paper-line: #E6E2D6;
+    --paper-dash: #CFCABD;
 
     --bs-body-font-family: var(--font);
     --bs-body-color: var(--ink);
@@ -60,6 +67,10 @@
     --line: rgba(255, 255, 255, .08);
     --line-strong: rgba(255, 255, 255, .15);
     --surface: #0F1112;
+    --side: #141618;
+    --paper: #1E2022;
+    --paper-line: #2E3134;
+    --paper-dash: #3C4044;
     --panel: #171A1C;
     --sunk: #1D2123;
     --charge: #3FBF8A;
@@ -166,10 +177,10 @@ a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 }
 
 /* Dashboard figures: one lead figure, the rest compact, on the page (not in boxes) */
-.figures { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-end; margin-bottom: 24px; }
+.figures { display: flex; flex-wrap: wrap; gap: 24px 56px; align-items: flex-end; margin-bottom: 32px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .figure dt { font-weight: 400; color: var(--muted); font-size: 13px; margin-bottom: 4px; }
 .figure dd { margin: 0; font-size: 24px; font-weight: 500; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.figure.lead dd { font-size: 40px; }
+.figure.lead dd { font-size: 44px; }
 @media (max-width: 575px) { .figures { gap: 16px 32px; } .figure.lead { flex-basis: 100%; } .figure.lead dd { font-size: 32px; } }
 
 /* ===== Tables ===== */
@@ -201,7 +212,7 @@ a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 
 /* ===== Shell 1: desk (owner, station admin). The sidebar sits on the page surface ===== */
 .desk { min-height: 100vh; }
-.desk-side { background: var(--surface); border-inline-end: 1px solid var(--line); }
+.desk-side { background: var(--side); border-inline-end: 1px solid var(--line); }
 @media (min-width: 992px) {
     .desk { display: grid; grid-template-columns: 256px minmax(0, 1fr); }
     .desk-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
@@ -221,12 +232,12 @@ a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 .side-user .who span { color: var(--muted); font-size: 12px; }
 .side-user .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--sunk); color: var(--ink-2); display: grid; place-items: center; font-size: 13px; font-weight: 500; flex: none; }
 .desk-side .prefs { padding-inline: 8px; }
-.desk-top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1020; }
+.desk-top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: var(--side); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1020; }
 .desk-main { padding: 32px clamp(16px, 3vw, 40px) 48px; max-width: 1440px; width: 100%; }
 
 /* ===== Shell 2: thumb (staff, customer), top bar + bottom nav ===== */
 .thumb { min-height: 100vh; padding-bottom: 88px; }
-.thumb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 16px; background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1020; }
+.thumb-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 56px; padding: 0 16px; background: var(--side); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 1020; }
 .thumb-main { padding: 20px 16px; max-width: 720px; margin: 0 auto; }
 .thumb-nav { position: fixed; inset-inline: 0; bottom: 0; z-index: 1030; background: var(--panel); border-top: 1px solid var(--line); display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
 .thumb-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 56px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 500; border-radius: var(--radius-sm); transition: color .15s var(--ease); }
@@ -255,7 +266,8 @@ a { text-underline-offset: 4px; text-decoration-thickness: 1px; }
 @media (min-width: 992px) { .auth-scene { display: flex; } }
 
 /* ===== The charger screen: the one rich moment (auth scene and the customer's live session) ===== */
-.charger { width: 100%; background: var(--screen); color: var(--screen-ink); border-radius: var(--radius); border: 1px solid var(--screen-line); padding: 24px; }
+.charger { width: 100%; background: var(--asphalt); color: var(--screen-ink); border-radius: var(--radius); border: 1px solid var(--screen-line); padding: 24px 24px 28px; position: relative; overflow: hidden; }
+.charger::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: repeating-linear-gradient(to left, var(--lane) 0 22px, transparent 22px 38px); opacity: .9; }
 .charger-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--screen-muted); }
 .charger-top .status { color: var(--screen-glow); }
 .charger-read { margin: 20px 0 4px; font-size: 56px; font-weight: 500; line-height: 1; letter-spacing: 0; color: var(--screen-ink); direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; text-align: start; }
@@ -346,3 +358,47 @@ h1.plate { font-size: 30px; }
 .seg a.active { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
 .slot-row { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 16px; background: var(--surface); position: relative; }
 code { color: var(--ink-2); background: var(--sunk); padding: 0 4px; border-radius: 4px; }
+
+/* ===== Receipt: a finished session printed like the charger's paper slip ===== */
+.receipts { display: flex; flex-direction: column; gap: 28px; }
+.rcpt { background: var(--paper); border: 1px solid var(--paper-line); border-bottom: 0; border-radius: 6px 6px 0 0; padding: 16px 16px 20px; position: relative; font-size: 14px; margin-bottom: 10px; }
+.rcpt::after { content: ""; position: absolute; inset-inline: -1px; bottom: -9px; height: 10px; background: linear-gradient(-45deg, transparent 6px, var(--paper) 0) 0 0 / 12px 10px repeat-x, linear-gradient(45deg, transparent 6px, var(--paper) 0) 0 0 / 12px 10px repeat-x; }
+.rcpt h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.rcpt .when { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.rcpt .lines { margin: 12px 0; padding: 10px 0; border-block: 1px dashed var(--paper-dash); display: flex; flex-direction: column; gap: 6px; }
+.rcpt .line { display: flex; justify-content: space-between; gap: 12px; }
+.rcpt .line span:first-child { color: var(--ink-2); }
+.rcpt .total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-weight: 600; font-size: 16px; }
+.rcpt .earned { font-size: 13px; font-weight: 500; color: var(--charge-ink); }
+.rcpt .foot { margin-top: 12px; }
+
+/* ===== Section heads without a card ===== */
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 16px; }
+.sec-head h2 { margin: 0; font-size: 16px; font-weight: 500; }
+.sec-head a { font-size: 13px; color: var(--muted); text-decoration: none; }
+.sec-head a:hover { color: var(--ink); }
+.section + .section { margin-top: 40px; }
+
+/* Points balance: one figure and the tier on the other side */
+.points { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.points .big { font-size: 40px; font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.points .tier { text-align: end; font-size: 13px; color: var(--muted); min-width: 150px; }
+.points .tier strong { display: block; color: var(--ink); font-size: 15px; font-weight: 500 !important; }
+.points .meter { margin-top: 8px; height: 6px; }
+
+/* ===== Network map: stations as circles sized by sessions ===== */
+.net { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+@media (min-width: 1200px) { .net { grid-template-columns: minmax(0, 1fr) 300px; } }
+.net-map { height: 360px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--sunk); }
+.net-map .leaflet-tile-pane, [data-bs-theme="dark"] .net-map .leaflet-tile-pane { filter: none; }
+.net-map .leaflet-tooltip.map-label { background: var(--panel); color: var(--ink); border-color: var(--line-strong); }
+.net .rank li { padding-inline: 0; }
+
+/* ===== Staff: cars charging now, as rows on the page ===== */
+.live-rows { list-style: none; margin: 0; padding: 0; }
+.live-rows li { border-bottom: 1px solid var(--line); }
+.live-rows a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 16px 0; color: inherit; text-decoration: none; }
+.live-rows .plate { font-size: 22px; }
+.live-rows .meta { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.live-rows .elapsed { font-size: 20px; font-weight: 500; color: var(--charge-ink); text-align: end; }
+.live-rows .end { font-size: 13px; color: var(--ink-2); margin-top: 4px; text-align: end; }

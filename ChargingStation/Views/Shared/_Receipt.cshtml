@@ -1,0 +1,36 @@
+@model ChargingStation.Models.ChargingSession
+@* A finished session drawn as the charger's printed slip. The average price is total / kWh,
+   because the price of each time period is not stored per session *@
+@{
+    var kwh = Model.KWhConsumed ?? 0;
+    var total = Model.TotalPrice ?? 0;
+    var reviewed = ViewData["Reviewed"] as bool?;
+}
+<article class="rcpt">
+    <h3>@(Model.Station?.StationName ?? "—")</h3>
+    <div class="when num">@Model.StartTime?.ToString("yyyy/MM/dd · HH:mm")@(Model.EndTime != null ? " – " + Model.EndTime.Value.ToString("HH:mm") : "")</div>
+    <div class="lines">
+        <div class="line"><span>@T("الطاقة", "Energy")</span><span class="num">@kwh.ToString("0.0") kWh</span></div>
+        @if (kwh > 0)
+        {
+            <div class="line"><span>@T("متوسط السعر", "Average price")</span><span class="num">@((total / kwh).ToString("0.000")) / kWh</span></div>
+        }
+    </div>
+    <div class="total">
+        <span><span class="num">@total.ToString("0.000")</span> @T("دينار", "JOD")</span>
+        <span class="earned"><span class="num">+@(Model.PointsEarned ?? 0)</span> @T("نقطة", "pts")</span>
+    </div>
+    @if (reviewed != null)
+    {
+        <div class="foot">
+            @if (reviewed == true)
+            {
+                <span class="status status-on">@T("تم التقييم", "Reviewed")</span>
+            }
+            else
+            {
+                <a asp-controller="Customer" asp-action="AddReview" asp-route-sessionId="@Model.SessionId" class="btn btn-quiet btn-sm"><i class="bi bi-star"></i> @T("قيّم الجلسة", "Rate session")</a>
+            }
+        </div>
+    }
+</article>

@@ -20,37 +20,34 @@
 
 <div class="page-head">
     <div>
-        <h1>@T("الجلسات الجارية", "Active sessions")</h1>
+        <h1>@T("تشحن الآن", "Charging now")</h1>
         <p class="sub"><span class="num">@Model.Count</span> @T("سيارة عم تشحن", Model.Count == 1 ? "car charging" : "cars charging")</p>
-    </div>
-    <div class="tools">
-        <a asp-action="StartSession" class="btn btn-charge"><i class="bi bi-plus-circle"></i> @T("جلسة جديدة", "New session")</a>
     </div>
 </div>
 
-<section class="panel">
-    @if (!Model.Any())
-    {
-        <div class="empty"><i class="bi bi-lightning-charge"></i>@T("ما في جلسات شحن جارية هلأ", "No sessions in progress")</div>
-    }
-    else
-    {
-        <ul class="list-rows">
-            @foreach (var session in Model)
-            {
-                <li>
-                    <a asp-action="SessionDetails" asp-route-id="@session.SessionId" class="stretch-row">
-                        <div>
-                            <div class="mb-1"><span class="plate fs-5">@session.Customer?.PlateNumber</span></div>
-                            <div class="muted small">@session.Customer?.Name · @T("من", "since") <span class="num">@session.StartTime?.ToString("HH:mm")</span></div>
-                        </div>
-                        <div class="text-end">
-                            <div class="num fw-semibold text-success" data-elapsed="@session.StartTime?.ToString("o")">--:--:--</div>
-                            <div class="small">@T("إنهاء", "End") <i class="bi bi-chevron-left flip"></i></div>
-                        </div>
-                    </a>
-                </li>
-            }
-        </ul>
-    }
-</section>
+<a asp-action="StartSession" class="btn btn-charge big-action mb-4"><i class="bi bi-plus-lg"></i> @T("جلسة جديدة برقم اللوحة", "New session by plate number")</a>
+
+@if (!Model.Any())
+{
+    <div class="empty"><i class="bi bi-lightning-charge"></i>@T("ما في جلسات شحن جارية هلأ", "No sessions in progress")</div>
+}
+else
+{
+    <ul class="live-rows">
+        @foreach (var session in Model)
+        {
+            <li>
+                <a asp-action="SessionDetails" asp-route-id="@session.SessionId">
+                    <div>
+                        <span class="plate">@session.Customer?.PlateNumber</span>
+                        <div class="meta">@session.Customer?.Name · @T("من", "since") <span class="num">@session.StartTime?.ToString("HH:mm")</span></div>
+                    </div>
+                    <div>
+                        <div class="elapsed num" data-elapsed="@session.StartTime?.ToString("o")">--:--:--</div>
+                        <div class="end">@T("إنهاء", "End") <i class="bi bi-chevron-left flip"></i></div>
+                    </div>
+                </a>
+            </li>
+        }
+    </ul>
+}

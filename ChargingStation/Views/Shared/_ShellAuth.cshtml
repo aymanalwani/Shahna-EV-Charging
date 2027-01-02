@@ -30,7 +30,7 @@
 
         @* The real network: every active station on a night map of Jordan *@
         <aside class="auth-scene" aria-hidden="true">
-            <div id="authMap" class="auth-map"></div>
+            <div id="authMap" class="auth-map" dir="ltr"></div>
         </aside>
     </main>
     <partial name="_Scripts" />
@@ -47,7 +47,7 @@
             var stations = @Json.Serialize(authPins);
             stations.forEach(function (s) {
                 L.marker([s.lat, s.lng], { icon: pin, interactive: false }).addTo(map)
-                 .bindTooltip(Object.assign(document.createElement('span'), { textContent: s.name }), { permanent: true, direction: 'top', offset: [0, -28], className: 'map-label' });
+                 .bindTooltip(Object.assign(document.createElement('span'), { textContent: s.name, dir: 'auto' }), { permanent: true, direction: 'top', offset: [0, -28], className: 'map-label' });
             });
             if (stations.length > 1) map.fitBounds(stations.map(function (s) { return [s.lat, s.lng]; }), { padding: [120, 120], maxZoom: 12 });
             else if (stations.length === 1) map.setView([stations[0].lat, stations[0].lng], 12); // close enough that no labels from across the border show

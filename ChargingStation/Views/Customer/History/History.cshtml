@@ -6,59 +6,30 @@
 }
 
 <div class="page-head">
-    <div><h1>@T("سجل الشحن", "Charging history")</h1></div>
+    <div>
+        <h1>@T("سجل الشحن", "Charging history")</h1>
+        @if (Model.Any())
+        {
+            <p class="sub">
+                <span class="num">@Model.Count</span> @T("جلسة", "sessions") ·
+                <span class="num">@Model.Sum(s => s.KWhConsumed ?? 0).ToString("0.0")</span> kWh ·
+                <span class="num">@Model.Sum(s => s.TotalPrice ?? 0).ToString("0.000")</span> @T("دينار", "JOD") ·
+                <span class="num">@Model.Sum(s => s.PointsEarned ?? 0)</span> @T("نقطة", "pts")
+            </p>
+        }
+    </div>
 </div>
 
 @if (Model.Any())
 {
-    <section class="panel mb-3">
-        <dl class="facts">
-            <div><dt>@T("الجلسات", "Sessions")</dt><dd class="num">@Model.Count</dd></div>
-            <div><dt>@T("الطاقة", "Energy")</dt><dd><span class="num">@Model.Sum(s => s.KWhConsumed ?? 0).ToString("0.0")</span> <span class="unit">kWh</span></dd></div>
-            <div><dt>@T("الإنفاق", "Spent")</dt><dd><span class="num">@Model.Sum(s => s.TotalPrice ?? 0).ToString("0.000")</span> <span class="unit">@T("دينار", "JOD")</span></dd></div>
-            <div><dt>@T("النقاط المكتسبة", "Points earned")</dt><dd class="num">@Model.Sum(s => s.PointsEarned ?? 0)</dd></div>
-        </dl>
-    </section>
-
-    <section class="panel">
-        <ul class="list-rows">
-            @foreach (var session in Model)
-            {
-                <li>
-                    <div class="flex-grow-1">
-                        <div class="fw-semibold">@(session.Station?.StationName ?? "—")</div>
-                        <div class="muted small">
-                            <span class="num">@(session.StartTime?.ToString("yyyy/MM/dd · HH:mm") ?? "—")</span>
-                        </div>
-                        <div class="muted small">
-                            <span class="num">@(session.KWhConsumed?.ToString("0.00") ?? "0")</span> kWh ·
-                            <span class="num">@(session.TotalPrice?.ToString("0.000") ?? "0")</span> @T("دينار", "JOD")
-                        </div>
-                        <div class="mt-2">
-                            @if (reviewedIds.Contains(session.SessionId))
-                            {
-                                <span class="status status-on">@T("تم التقييم", "Reviewed")</span>
-                            }
-                            else
-                            {
-                                <a asp-action="AddReview" asp-route-sessionId="@session.SessionId" class="btn btn-quiet btn-sm">
-                                    <i class="bi bi-star"></i> @T("قيّم الجلسة", "Rate session")
-                                </a>
-                            }
-                        </div>
-                    </div>
-                    <div class="text-end">
-                        <div class="fw-semibold text-success num">+@(session.PointsEarned ?? 0)</div>
-                        <div class="muted small">@T("نقطة", "pts")</div>
-                    </div>
-                </li>
-            }
-        </ul>
-    </section>
+    <div class="receipts">
+        @foreach (var session in Model)
+        {
+            <partial name="_Receipt" model="session" view-data='new ViewDataDictionary(ViewData) { ["Reviewed"] = reviewedIds.Contains(session.SessionId) }' />
+        }
+    </div>
 }
 else
 {
-    <section class="panel">
-        <div class="empty"><i class="bi bi-clock-history"></i>@T("ما في جلسات لسا. تفاصيل كل جلسة شحن بتطلع هون.", "No sessions yet. Each charging session will show up here.")</div>
-    </section>
+    <div class="empty"><i class="bi bi-clock-history"></i>@T("ما في جلسات لسا. تفاصيل كل جلسة شحن بتطلع هون.", "No sessions yet. Each charging session will show up here.")</div>
 }

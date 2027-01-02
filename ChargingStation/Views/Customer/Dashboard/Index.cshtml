@@ -41,58 +41,42 @@ else
     </a>
 }
 
-<section class="panel mb-3">
-    <div class="panel-head">
-        <h2>@T("نقاطك", "Your points")</h2>
-        <a asp-action="Wallet" class="small">@T("المحفظة", "Wallet")</a>
-    </div>
-    <dl class="facts">
-        <div><dt>@T("الرصيد", "Balance")</dt><dd class="num">@ViewBag.TotalPoints</dd></div>
-        <div><dt>@T("الجلسات", "Sessions")</dt><dd class="num">@ViewBag.TotalSessions</dd></div>
-        <div><dt>@T("الطاقة", "Energy")</dt><dd><span class="num">@(((decimal)ViewBag.TotalKwh).ToString("0.0"))</span> <span class="unit">kWh</span></dd></div>
-    </dl>
-    <div class="panel-body border-top">
-        <div class="d-flex justify-content-between align-items-baseline mb-2">
+<section class="section mt-4">
+    <div class="points">
+        <div>
+            <div class="muted small">@T("رصيد النقاط", "Points balance")</div>
+            <div class="big">@ViewBag.TotalPoints</div>
+            <div class="muted small mt-1"><span class="num">@ViewBag.TotalSessions</span> @T("جلسة", "sessions") · <span class="num">@(((decimal)ViewBag.TotalKwh).ToString("0.0"))</span> kWh</div>
+        </div>
+        <div class="tier">
             <strong>@T("مستوى", "Tier") @currentTier</strong>
             @if (ViewBag.NextTier != null)
             {
-                <span class="muted small"><span class="num">@ViewBag.PointsToNext</span> @T("نقطة لمستوى", "points to") @ViewBag.NextTier</span>
+                <span><span class="num">@ViewBag.PointsToNext</span> @T("نقطة لمستوى", "points to") @ViewBag.NextTier</span>
+                <div class="meter" role="progressbar" aria-label="@T("التقدم للمستوى الجاي", "Progress to next tier")" aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"><span style="width:@(progress)%"></span></div>
             }
             else if (hasMoreTiers)
             {
-                <span class="muted small">@T("وصلت لأعلى مستوى", "Top tier reached")</span>
+                <span>@T("وصلت لأعلى مستوى", "Top tier reached")</span>
             }
+            <a asp-action="Wallet" class="small d-inline-block mt-2">@T("المحفظة", "Wallet")</a>
         </div>
-        @if (ViewBag.NextTier != null)
-        {
-            <div class="meter" role="progressbar" aria-label="@T("التقدم للمستوى الجاي", "Progress to next tier")" aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"><span style="width:@(progress)%"></span></div>
-        }
     </div>
 </section>
 
-<section class="panel">
-    <div class="panel-head">
+<section class="section">
+    <div class="sec-head">
         <h2>@T("آخر الجلسات", "Recent sessions")</h2>
-        <a asp-action="History" class="small">@T("كل السجل", "All history")</a>
+        <a asp-action="History">@T("كل السجل", "All history")</a>
     </div>
     @if (recentSessions != null && recentSessions.Any())
     {
-        <ul class="list-rows">
+        <div class="receipts">
             @foreach (var s in recentSessions)
             {
-                <li>
-                    <div>
-                        <div class="fw-semibold">@(s.Station?.StationName ?? "—")</div>
-                        <div class="muted small">
-                            <span class="num">@(s.StartTime?.ToString("yyyy/MM/dd") ?? "—")</span> ·
-                            <span class="num">@(s.KWhConsumed?.ToString("0.0") ?? "0")</span> kWh ·
-                            <span class="num">@(s.TotalPrice?.ToString("0.000") ?? "0")</span> @T("دينار", "JOD")
-                        </div>
-                    </div>
-                    <span class="fw-semibold text-success num">+@(s.PointsEarned ?? 0)</span>
-                </li>
+                <partial name="_Receipt" model="s" />
             }
-        </ul>
+        </div>
     }
     else
     {

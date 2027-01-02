@@ -5,6 +5,10 @@
     int maxCount = top.Count > 0 ? top.Max(s => (int)s.SessionCount) : 0;
 }
 
+@section Styles {
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+}
+
 <div class="page-head">
     <div>
         <h1>@T("نظرة عامة", "Overview")</h1>
@@ -22,36 +26,72 @@
     <div class="figure"><dt>@T("مدراء المحطات", "Station admins")</dt><dd class="num">@ViewBag.TotalAdmins</dd></div>
 </dl>
 
-<div class="row g-3">
-    <div class="col-xl-8">
-        <section class="panel panel-body h-100">
-            <partial name="_DailyChart" model="ViewBag.Daily as List<ChargingStation.Helpers.DailyTotal>" />
-        </section>
+<div class="net section">
+    <div>
+        <div class="sec-head">
+            <h2>@T("الشبكة على الخريطة", "The network on the map")</h2>
+            <a asp-action="Stations">@T("كل المحطات", "All stations")</a>
+        </div>
+        <div id="netMap" class="net-map" dir="ltr" role="img" aria-label="@T("خريطة المحطات، حجم الدائرة حسب عدد الجلسات", "Stations map, circle size by number of sessions")"></div>
+        <p class="muted small mt-2 mb-0">@T("حجم الدائرة حسب عدد الجلسات", "Circle size follows the number of sessions")<span hidden> · @T("خارج الإطار:", "Outside the frame:") <span id="netFar"></span></span></p>
     </div>
-    <div class="col-xl-4">
-        <section class="panel h-100">
-            <div class="panel-head">
-                <h2>@T("أكثر المحطات استخداماً", "Busiest stations")</h2>
-                <a asp-action="Stations" class="small">@T("كل المحطات", "All stations")</a>
-            </div>
-            @if (top.Any())
-            {
-                <ul class="rank">
-                    @foreach (var station in top)
-                    {
-                        int count = station.SessionCount;
-                        <li>
-                            <span>@station.StationName</span>
-                            <span class="num muted">@count</span>
-                            <span class="bar-track"><span style="width:@(maxCount > 0 ? count * 100 / maxCount : 0)%"></span></span>
-                        </li>
-                    }
-                </ul>
-            }
-            else
-            {
-                <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات لسا. ابدأ بإضافة أول محطة", "No stations yet. Start by adding one")</div>
-            }
-        </section>
+    <div>
+        <div class="sec-head"><h2>@T("أكثر المحطات استخداماً", "Busiest stations")</h2></div>
+        @if (top.Any())
+        {
+            <ul class="rank">
+                @foreach (var station in top)
+                {
+                    int count = station.SessionCount;
+                    <li>
+                        <span>@station.StationName</span>
+                        <span class="num muted">@count</span>
+                        <span class="bar-track"><span style="width:@(maxCount > 0 ? count * 100 / maxCount : 0)%"></span></span>
+                    </li>
+                }
+            </ul>
+        }
+        else
+        {
+            <div class="empty"><i class="bi bi-geo-alt"></i>@T("ما في محطات لسا. ابدأ بإضافة أول محطة", "No stations yet. Start by adding one")</div>
+        }
     </div>
 </div>
+
+<section class="section">
+    <partial name="_DailyChart" model="ViewBag.Daily as List<ChargingStation.Helpers.DailyTotal>" />
+</section>
+
+@section Scripts {
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        (function () {
+            var el = document.getElementById('netMap');
+            if (!el || !window.L) return;
+            var map = L.map(el, { scrollWheelZoom: false, zoomControl: true });
+            // Terrain relief with no text at all: the stations are the only names on the map
+            var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade' + (dark ? '_Dark' : '') + '/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles © Esri', maxZoom: 16 }).addTo(map);
+            var stations = @Json.Serialize(ViewBag.Network);
+            var max = Math.max.apply(null, stations.map(function (s) { return s.count; }).concat([1]));
+            var green = getComputedStyle(document.documentElement).getPropertyValue('--charge').trim() || '#0E7A55';
+            var hub = stations.slice().sort(function (a, b) { return b.count - a.count; })[0];
+            stations.forEach(function (s) {
+                // Area follows the count: radius grows with the square root
+                var r = 6 + 22 * Math.sqrt(s.count / max);
+                // Only the busiest station keeps its label on, so nearby labels never overlap; the rest show on hover
+                L.circleMarker([s.lat, s.lng], { radius: r, color: green, weight: 1.5, fillColor: green, fillOpacity: s === hub ? .28 : .16 }).addTo(map)
+                 .bindTooltip(Object.assign(document.createElement('span'), { textContent: s.name + ' · ' + s.count, dir: 'auto' }), { permanent: s === hub, direction: 'top', offset: [0, -r], className: 'map-label' });
+            });
+            // Frame the stations within 150 km of the busiest one, so far ones (like Aqaba) don't shrink the rest
+            var near = hub ? stations.filter(function (s) { return map.distance([hub.lat, hub.lng], [s.lat, s.lng]) <= 150000; }) : [];
+            var far = stations.filter(function (s) { return near.indexOf(s) < 0; });
+            if (near.length > 1) map.fitBounds(near.map(function (s) { return [s.lat, s.lng]; }), { padding: [56, 56], maxZoom: 12 });
+            else if (near.length === 1) map.setView([near[0].lat, near[0].lng], 11);
+            else map.setView([31.2, 36.3], 7); // Jordan
+            var note = document.getElementById('netFar');
+            if (note && far.length) note.textContent = far.map(function (s) { return s.name + ' (' + s.count + ')'; }).join('، ');
+            if (note && far.length) note.parentNode.hidden = false;
+        })();
+    </script>
+}
