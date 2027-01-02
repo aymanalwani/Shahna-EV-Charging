@@ -11,7 +11,7 @@
         var pow = (decimal)Math.Pow(10, Math.Floor(Math.Log10((double)max)));
         top = new[] { 1m, 2m, 5m, 10m }.Select(m => m * pow).First(v => v >= max);
     }
-    const double W = 1200, H = 220, Axis = 44, Pad = 8, BottomLabels = 24;
+    const double W = 900, H = 200, Axis = 44, Pad = 8, BottomLabels = 24;
     double plotW = W - Axis, plotH = H - BottomLabels - Pad;
     int n = Math.Max(days.Count, 1);
     double slot = plotW / n, barW = Math.Max(slot - 4, 2);

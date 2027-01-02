@@ -386,12 +386,9 @@ code { color: var(--ink-2); background: var(--sunk); padding: 0 4px; border-radi
 .points .tier strong { display: block; color: var(--ink); font-size: 15px; font-weight: 500 !important; }
 .points .meter { margin-top: 8px; height: 6px; }
 
-/* ===== Network map: stations as circles sized by sessions ===== */
+/* ===== Overview: the chart next to the busiest stations ===== */
 .net { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
 @media (min-width: 1200px) { .net { grid-template-columns: minmax(0, 1fr) 300px; } }
-.net-map { height: 360px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--sunk); }
-.net-map .leaflet-tile-pane, [data-bs-theme="dark"] .net-map .leaflet-tile-pane { filter: none; }
-.net-map .leaflet-tooltip.map-label { background: var(--panel); color: var(--ink); border-color: var(--line-strong); }
 .net .rank li { padding-inline: 0; }
 
 /* ===== Staff: cars charging now, as rows on the page ===== */

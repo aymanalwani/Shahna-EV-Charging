@@ -38,16 +38,6 @@ namespace ChargingStation.Controllers
 
             ViewBag.Daily = DailyTotals.Last(_context.ChargingSessions, DateTime.Today);
 
-            // Every active station on the network map, sized by its sessions
-            ViewBag.Network = _context.Stations
-                .Where(s => s.IsActive)
-                .Select(s => new { s.StationName, s.LocationCoordinates, SessionCount = s.ChargingSessions.Count() })
-                .ToList()
-                .Select(s => new { name = s.StationName, c = Geo.Coords(s.LocationCoordinates), count = s.SessionCount })
-                .Where(s => s.c.Lat != 0)
-                .Select(s => new { s.name, lat = s.c.Lat, lng = s.c.Lng, s.count })
-                .ToList();
-
             return View("Dashboard/Index");
         }
 
